@@ -368,16 +368,17 @@ so ingestion, pondie and neurostore read "Talairach & Tournoux 1988" the same wa
 
 **Vocabularies.** A record's `normalized` entries name the vocabulary each value was placed
 on, and `src/study_schema/vocabularies.json` pins the release of every vocabulary whose ids
-land there: MONDO and ONVOC, and the pipeline's own canonical tasks, task families,
-condition atoms and phases, contrast keys, contrast sets and their orientation, and medical
-roles. The rule is that a `Normalization.vocabulary` is a manifest name (`mondo`,
+land there: MONDO and ONVOC, and the pipeline's own canonical tasks, task families and the
+confidence in a task, condition atoms, axes, kinds, name expansions and phases, contrast
+keys, contrast identity keys and their kinds, measures and baseline types, contrast sets and
+their orientation, medical roles, and the flag on a task missing conditions. The rule is that a `Normalization.vocabulary` is a manifest name (`mondo`,
 `canonical_task`, ...) or an enum this schema defines (`AgeUnit`, `ConditionRole`, `RiskBasis`), and its `value` resolves
 against the release the manifest pins. Each entry gives the release, a download URL and
 sha256 for an external ontology or the source file, commit and sha256 for a vocabulary
 defined in pipeline code, where an id's parent comes from (`is_a`, `skos:broader`, a field,
 or the id's prefix, as in `<family>#<n>`), the strings records written before the rename
 carry (`astra canonical task`, `ns-pond contrast set <fit_id>`), and under `upstream` the
-vocabularies its ids or names are borrowed from. The `hedtsk_*` tasks and 19 of the 23 task
+vocabularies its ids or names are borrowed from. The `hedtsk_*` tasks and 19 of the 26 task
 families are [HED-task](https://www.hedtags.org/hed-task)'s (MIT), pinned to the
 `hed-standard/hed-task` commit ns-pond's copy was taken from.
 `study_schema.vocabularies.vocabulary(name)` returns one entry and `for_legacy(string)` reads

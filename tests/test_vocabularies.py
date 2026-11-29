@@ -3,19 +3,28 @@
 import pytest
 
 from study_schema import vocabularies as v
-from study_schema.models import extraction
+from study_schema.models import extraction, storage
 
 NAMES = [
     "mondo",
     "onvoc",
     "canonical_task",
     "task_family",
+    "task_confidence",
     "condition_atom",
+    "condition_axis",
+    "condition_kind",
+    "condition_expansion",
     "condition_phase",
     "contrast_key",
+    "contrast_identity",
+    "contrast_kind",
+    "contrast_measure",
+    "contrast_baseline_type",
     "contrast_set",
     "contrast_set_orientation",
     "medical_role",
+    "conditions_missing",
 ]
 
 
@@ -55,6 +64,43 @@ def test_a_contrast_set_names_its_family():
     assert "perceptual_judgment#1589".split(sep)[0] in families
 
 
+@pytest.mark.parametrize("family", ["auditory_perception", "visual_perception"])
+def test_the_inventory_families_records_carry_are_task_families(family):
+    assert family in v.vocabulary("task_family").values
+
+
+def test_a_condition_kind_is_a_condition_kind_or_an_implicit_baseline():
+    kinds = {k.value for k in storage.ConditionKind}
+    assert set(v.vocabulary("condition_kind").values) == kinds | {"implicit_baseline"}
+
+
+@pytest.mark.parametrize(
+    "key",
+    [
+        # the commonest key of each baseline type in 500 records, and a family, a stated
+        # connectivity method and an unstated one
+        "v2|no_contrast|activation|none|none",
+        "v2|condition_vs_baseline|activation|hedtsk_rest|active_condition",
+        "v2|condition_vs_baseline|activation|tct_bm_bladder_control|implicit",
+        "v2|group_by_condition|activation|hedtsk_finger_tapping|rest",
+        "v2|condition_vs_baseline|activation|hedtsk_n_back|fixation",
+        "v2|condition_vs_condition|activation|tct_face_identity_matching|low_level_control",
+        "v2|group_by_condition|activation|family:executive_and_reasoning|fixation",
+        "v2|condition_vs_condition|connectivity:Pearson correlation|tct_auditory_stimulation|active_condition",
+        "v2|no_contrast|connectivity:unspecified|none|none",
+    ],
+)
+def test_a_contrast_identity_key_is_made_of_its_parts(key):
+    version, kind, measure, task, baseline = key.split("|")
+    assert version == "v2"
+    assert kind in v.vocabulary("contrast_kind").values
+    assert baseline in v.vocabulary("contrast_baseline_type").values
+    sep = v.vocabulary("contrast_measure").hierarchy.separator
+    assert measure == "activation" or measure.split(sep, 1)[0] == "connectivity"
+    if task.startswith("family:"):
+        assert task.split(":", 1)[1] in v.vocabulary("task_family").values
+
+
 @pytest.mark.parametrize(
     "legacy, name",
     [
@@ -69,13 +115,30 @@ def test_a_contrast_set_names_its_family():
         ("ns-pond contrast set fit-ed5ac7b08c20", "contrast_set"),
         ("ns-pond contrast set orientation fit-ed5ac7b08c20", "contrast_set_orientation"),
         ("astra medical role", "medical_role"),
+        # what ns-pond's task-design normalizer writes
+        ("ns-pond task confidence", "task_confidence"),
+        ("condition atom: congruency", "condition_atom"),
+        ("condition atom: response_1", "condition_atom"),
+        ("condition context: stimulus", "condition_atom"),
+        ("ns-pond task factor", "condition_axis"),
+        ("ns-pond contrast manipulated", "condition_axis"),
+        ("ns-pond condition kind", "condition_kind"),
+        ("ns-pond condition expansion", "condition_expansion"),
+        ("ns-pond contrast key v2", "contrast_identity"),
+        ("ns-pond contrast kind", "contrast_kind"),
+        ("ns-pond contrast measure", "contrast_measure"),
+        ("ns-pond contrast baseline type", "contrast_baseline_type"),
+        ("ns-pond conditions missing", "conditions_missing"),
     ],
 )
 def test_legacy_strings_read_back(legacy, name):
     assert v.for_legacy(legacy).name == name
 
 
-@pytest.mark.parametrize("other", ["AgeUnit", "astra condition atom: ", "ns-pond contrast set"])
+@pytest.mark.parametrize(
+    "other",
+    ["AgeUnit", "astra condition atom: ", "condition atom: ", "ns-pond contrast set", "ns-pond contrast key"],
+)
 def test_other_strings_are_not_legacy(other):
     assert v.for_legacy(other) is None
 

@@ -27,7 +27,7 @@ __all__ = ["Vocabulary", "for_legacy", "vocabularies", "vocabulary"]
 
 _SHA256 = r"^[0-9a-f]{64}$"
 #: What each placeholder in a legacy vocabulary string stands for.
-_PLACEHOLDERS = {"axis": r"[a-z_]+", "fit_id": r"fit-[0-9a-f]{12}"}
+_PLACEHOLDERS = {"axis": r"[a-z0-9_]+", "fit_id": r"fit-[0-9a-f]{12}"}
 
 
 class _Strict(BaseModel):
