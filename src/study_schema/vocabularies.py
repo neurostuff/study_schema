@@ -4,30 +4,24 @@ A `Normalization.vocabulary` names one of the vocabularies in ``vocabularies.jso
 an enum this schema defines (``AgeUnit``), and its ``value`` is an id of that vocabulary's
 pinned release. The manifest names each vocabulary once, neutrally, so that a reader
 (neurostore's ancestor table, a query) loads the same release the normalizer mapped
-against. Records written before the rename carry the legacy strings, which `for_legacy`
-reads back.
+against.
 
     vocabularies()                                 -> every Vocabulary, in manifest order
     vocabulary("mondo").download.url               -> the pinned release's URL
-    for_legacy("ns-pond contrast set fit-ed5ac7b08c20")
-                                                   -> the contrast_set Vocabulary
 """
 
 from __future__ import annotations
 
 import functools
 import json
-import re
 from importlib import resources
 from typing import Literal, Optional
 
 from pydantic import BaseModel, ConfigDict, Field
 
-__all__ = ["Vocabulary", "for_legacy", "vocabularies", "vocabulary"]
+__all__ = ["Vocabulary", "vocabularies", "vocabulary"]
 
 _SHA256 = r"^[0-9a-f]{64}$"
-#: What each placeholder in a legacy vocabulary string stands for.
-_PLACEHOLDERS = {"axis": r"[a-z0-9_]+", "fit_id": r"fit-[0-9a-f]{12}"}
 
 
 class _Strict(BaseModel):
@@ -41,10 +35,10 @@ class Download(_Strict):
 
 
 class Source(_Strict):
-    """A file the vocabulary is defined by: in a repository at a commit, or (a fit) neither."""
+    """A file the vocabulary is defined by, in a repository at a commit."""
 
-    repository: Optional[str]
-    commit: Optional[str] = Field(pattern=r"^[0-9a-f]{40}$")
+    repository: str
+    commit: str = Field(pattern=r"^[0-9a-f]{40}$")
     path: str
     sha256: str = Field(pattern=_SHA256)
     role: str
@@ -76,7 +70,6 @@ class Hierarchy(_Strict):
 class Vocabulary(_Strict):
     name: str = Field(pattern=r"^[a-z][a-z_]*$")
     title: str
-    legacy_vocabularies: list[str] = Field(min_length=1)
     release: str
     download: Optional[Download]
     sources: list[Source]
@@ -109,17 +102,3 @@ def vocabulary(name: str) -> Vocabulary:
             return v
     raise KeyError(name)
 
-
-def _legacy_pattern(template: str) -> re.Pattern:
-    parts = re.split(r"\{(\w+)\}", template)
-    return re.compile(
-        "".join(_PLACEHOLDERS[p] if i % 2 else re.escape(p) for i, p in enumerate(parts)) + "$"
-    )
-
-
-def for_legacy(string: str) -> Optional[Vocabulary]:
-    """The vocabulary a pre-rename `Normalization.vocabulary` string means, or None."""
-    for v in _manifest().vocabularies:
-        if any(_legacy_pattern(t).match(string) for t in v.legacy_vocabularies):
-            return v
-    return None

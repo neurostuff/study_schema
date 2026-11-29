@@ -1,4 +1,4 @@
-"""The vocabulary manifest: every entry loads, and the legacy strings records carry read back."""
+"""The vocabulary manifest: every entry loads by its name, and nothing else is a name."""
 
 import pytest
 
@@ -15,14 +15,10 @@ NAMES = [
     "condition_axis",
     "condition_kind",
     "condition_expansion",
-    "condition_phase",
-    "contrast_key",
     "contrast_identity",
     "contrast_kind",
     "contrast_measure",
     "contrast_baseline_type",
-    "contrast_set",
-    "contrast_set_orientation",
     "medical_role",
     "conditions_missing",
 ]
@@ -56,12 +52,6 @@ def test_the_ontologies_are_downloads():
 def test_the_task_vocabularies_credit_hed_task(name):
     hed = [u for u in v.vocabulary(name).upstream if u.name.startswith("HED-task")]
     assert hed and all(u.commit and u.sha256 and u.license == "MIT" for u in hed)
-
-
-def test_a_contrast_set_names_its_family():
-    families = v.vocabulary("task_family").values
-    sep = v.vocabulary("contrast_set").hierarchy.separator
-    assert "perceptual_judgment#1589".split(sep)[0] in families
 
 
 @pytest.mark.parametrize("family", ["auditory_perception", "visual_perception"])
@@ -102,50 +92,25 @@ def test_a_contrast_identity_key_is_made_of_its_parts(key):
 
 
 @pytest.mark.parametrize(
-    "legacy, name",
+    "old",
     [
-        ("MONDO", "mondo"),
-        ("ONVOC", "onvoc"),
-        ("astra canonical task", "canonical_task"),
-        ("astra task family", "task_family"),
-        ("astra condition atom: congruency", "condition_atom"),
-        ("astra condition atom", "condition_atom"),
-        ("astra condition phase", "condition_phase"),
-        ("astra contrast key", "contrast_key"),
-        ("ns-pond contrast set fit-ed5ac7b08c20", "contrast_set"),
-        ("ns-pond contrast set orientation fit-ed5ac7b08c20", "contrast_set_orientation"),
-        ("astra medical role", "medical_role"),
-        # what ns-pond's task-design normalizer writes
-        ("ns-pond task confidence", "task_confidence"),
-        ("condition atom: congruency", "condition_atom"),
-        ("condition atom: response_1", "condition_atom"),
-        ("condition context: stimulus", "condition_atom"),
-        ("ns-pond task factor", "condition_axis"),
-        ("ns-pond contrast manipulated", "condition_axis"),
-        ("ns-pond condition kind", "condition_kind"),
-        ("ns-pond condition expansion", "condition_expansion"),
-        ("ns-pond contrast key v2", "contrast_identity"),
-        ("ns-pond contrast kind", "contrast_kind"),
-        ("ns-pond contrast measure", "contrast_measure"),
-        ("ns-pond contrast baseline type", "contrast_baseline_type"),
-        ("ns-pond conditions missing", "conditions_missing"),
+        # what records carried before normalizers wrote manifest names
+        "MONDO",
+        "astra canonical task",
+        "astra task family",
+        "astra medical role",
+        "condition atom: congruency",
+        "condition context: stimulus",
+        "ns-pond task factor",
+        "ns-pond contrast key v2",
+        "ns-pond contrast kind",
+        "astra contrast key",
+        "ns-pond contrast set fit-ed5ac7b08c20",
     ],
 )
-def test_legacy_strings_read_back(legacy, name):
-    assert v.for_legacy(legacy).name == name
-
-
-@pytest.mark.parametrize(
-    "other",
-    ["AgeUnit", "astra condition atom: ", "condition atom: ", "ns-pond contrast set", "ns-pond contrast key"],
-)
-def test_other_strings_are_not_legacy(other):
-    assert v.for_legacy(other) is None
-
-
-def test_an_unknown_name_is_a_key_error():
+def test_a_string_records_carried_before_the_manifest_is_not_a_name(old):
     with pytest.raises(KeyError):
-        v.vocabulary("MONDO")
+        v.vocabulary(old)
 
 
 def test_the_schema_lists_every_name():

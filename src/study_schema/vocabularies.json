@@ -1,10 +1,9 @@
 {
-  "manifest_version": 1,
+  "manifest_version": 2,
   "vocabularies": [
     {
       "name": "mondo",
       "title": "MONDO Disease Ontology",
-      "legacy_vocabularies": ["MONDO"],
       "release": "2026-09-01",
       "download": {
         "url": "http://purl.obolibrary.org/obo/mondo/releases/2026-09-01/mondo.json",
@@ -24,7 +23,6 @@
     {
       "name": "onvoc",
       "title": "ONVOC",
-      "legacy_vocabularies": ["ONVOC"],
       "release": "1.0.0",
       "download": {
         "url": "https://raw.githubusercontent.com/OpenNeuroOrg/onvoc-widget/05d2df561b62cc0c3fd1a96bf23641c5ff65329c/skos.ttl",
@@ -44,7 +42,6 @@
     {
       "name": "canonical_task",
       "title": "Canonical tasks",
-      "legacy_vocabularies": ["astra canonical task"],
       "release": "task-inventory-3.2",
       "download": null,
       "sources": [
@@ -94,7 +91,6 @@
     {
       "name": "task_family",
       "title": "Task families",
-      "legacy_vocabularies": ["astra task family"],
       "release": "task-inventory-3.2",
       "download": null,
       "sources": [
@@ -153,7 +149,6 @@
     {
       "name": "task_confidence",
       "title": "Task confidence",
-      "legacy_vocabularies": ["ns-pond task confidence"],
       "release": "ns-pond-8195595",
       "download": null,
       "sources": [
@@ -173,12 +168,6 @@
     {
       "name": "condition_atom",
       "title": "Condition atoms",
-      "legacy_vocabularies": [
-        "condition atom: {axis}",
-        "condition context: {axis}",
-        "astra condition atom: {axis}",
-        "astra condition atom"
-      ],
       "release": "condition-vocabulary-3.1.0",
       "download": null,
       "sources": [
@@ -205,12 +194,11 @@
         "description": "The axis, the id's text before the first ':'."
       },
       "values": null,
-      "notes": "Records carry the axis in the vocabulary string and the value in `value` (`condition atom: congruency` / `incongruent`); under this name the id is `<axis>:<value>`. `condition atom: <axis>` sits on a condition's name; `condition context: <axis>` on a task's name, for an atom the task holds across its conditions. The set is open: an open axis takes values it does not list, and a local axis is kept, so no value list is pinned. `astra condition atom` entries were written under ns-pond 47e8470's rules (`taskcat/conditions.py`, `ATOMS`) in the same id form; `astra condition atom` without an axis appears only on unmapped entries."
+      "notes": "On a condition's name, an atom of the condition; on a task's name, an atom the task holds across its conditions. The set is open: an open axis takes values it does not list, and a local axis is kept, so no value list is pinned."
     },
     {
       "name": "condition_axis",
       "title": "Condition axes",
-      "legacy_vocabularies": ["ns-pond task factor", "ns-pond contrast manipulated"],
       "release": "condition-vocabulary-3.1.0",
       "download": null,
       "sources": [
@@ -232,12 +220,11 @@
       "id_form": "<axis>, for example congruency",
       "hierarchy": null,
       "values": null,
-      "notes": "`ns-pond task factor`, on a task's name, is an axis the task's conditions vary on; `ns-pond contrast manipulated`, on an analysis's name, an axis whose values differ between the contrast's two sides. Open: a local axis is kept, so no value list is pinned."
+      "notes": "On a task's name, an axis the task's conditions vary on; on an analysis's name, an axis whose values differ between the contrast's two sides. Open: a local axis is kept, so no value list is pinned."
     },
     {
       "name": "condition_kind",
       "title": "Condition kinds",
-      "legacy_vocabularies": ["ns-pond condition kind"],
       "release": "ns-pond-8195595",
       "download": null,
       "sources": [
@@ -257,7 +244,6 @@
     {
       "name": "condition_expansion",
       "title": "Condition name expansions",
-      "legacy_vocabularies": ["ns-pond condition expansion"],
       "release": "ns-pond-8195595",
       "download": null,
       "sources": [
@@ -275,66 +261,8 @@
       "notes": "Not an id: the task-design model's spelling-out of a condition name the paper abbreviates."
     },
     {
-      "name": "condition_phase",
-      "title": "Condition phases",
-      "legacy_vocabularies": ["astra condition phase"],
-      "release": "ns-pond-47e8470",
-      "download": null,
-      "sources": [
-        {
-          "repository": "neurostuff/ns-pond-ingestion-workflow",
-          "commit": "47e84703ba6b89949c7414b86588e1c6b2c0421d",
-          "path": "ingestion_workflow/normalization/taskcat/conditions.py",
-          "sha256": "86a8500f31c2478723a65140de44f4902d9e277966e2b41e469cb44e8aedb332",
-          "role": "the ids: `PHASE`"
-        }
-      ],
-      "id_form": "<phase>",
-      "hierarchy": null,
-      "values": [
-        "anticipation",
-        "cue",
-        "outcome",
-        "encoding",
-        "retrieval",
-        "delay",
-        "decision",
-        "response",
-        "rating",
-        "instruction",
-        "stimulus"
-      ],
-      "notes": null
-    },
-    {
-      "name": "contrast_key",
-      "title": "Contrast keys",
-      "legacy_vocabularies": ["astra contrast key"],
-      "release": "ns-pond-47e8470",
-      "download": null,
-      "sources": [
-        {
-          "repository": "neurostuff/ns-pond-ingestion-workflow",
-          "commit": "47e84703ba6b89949c7414b86588e1c6b2c0421d",
-          "path": "ingestion_workflow/normalization/records.py",
-          "sha256": "703965fc1ef7973745d947472f00849bd20272b8b26de20f33c9c5045fe3dd9c",
-          "role": "the rule: `key = family | target tokens | baseline`"
-        }
-      ],
-      "id_form": "<task family>|<target tokens joined by ;>|<baseline kinds joined by +, or vs:<baseline tokens>, or ->",
-      "hierarchy": {
-        "kind": "prefix",
-        "separator": "|",
-        "parent_vocabulary": "task_family",
-        "description": "The task family, the id's text before the first '|'; `task:<study>/<task>` when the task has no family."
-      },
-      "values": null,
-      "notes": "A key is computed from the contrast, not looked up, so there is no list of keys to pin; the rule is the release."
-    },
-    {
       "name": "contrast_identity",
       "title": "Contrast identity keys",
-      "legacy_vocabularies": ["ns-pond contrast key v2"],
       "release": "ns-pond-8195595",
       "download": null,
       "sources": [
@@ -356,12 +284,11 @@
       "id_form": "v2|<contrast_kind>|<contrast_measure>|<canonical_task id, family:<task_family id>, or none>|<contrast_baseline_type>",
       "hierarchy": null,
       "values": null,
-      "notes": "A key is computed from the analysis's structure and its task's design, not looked up; the rule is the release. Its own vocabulary rather than a release of `contrast_key`: it holds no target or baseline atoms, and its first part is the key version, not the task family, so it is a different id space. The axes the sides differ on are `condition_axis` entries beside it, not part of the key."
+      "notes": "A key is computed from the analysis's structure and its task's design, not looked up; the rule is the release. The axes the sides differ on are not part of the key; they are `condition_axis` entries on the same name."
     },
     {
       "name": "contrast_kind",
       "title": "Contrast kinds",
-      "legacy_vocabularies": ["ns-pond contrast kind"],
       "release": "ns-pond-8195595",
       "download": null,
       "sources": [
@@ -392,7 +319,6 @@
     {
       "name": "contrast_measure",
       "title": "Contrast measures",
-      "legacy_vocabularies": ["ns-pond contrast measure"],
       "release": "ns-pond-8195595",
       "download": null,
       "sources": [
@@ -424,7 +350,6 @@
     {
       "name": "contrast_baseline_type",
       "title": "Contrast baseline types",
-      "legacy_vocabularies": ["ns-pond contrast baseline type"],
       "release": "ns-pond-8195595",
       "download": null,
       "sources": [
@@ -442,81 +367,27 @@
       "notes": "none: a group difference, correlation, parametric contrast, main effect or no contrast with no baseline side; implicit: a baseline side with no levels, or of implicit_baseline conditions; rest, fixation, low_level_control: a baseline of conditions of that one kind (control_state for low_level_control); active_condition: any other baseline."
     },
     {
-      "name": "contrast_set",
-      "title": "Contrast sets",
-      "legacy_vocabularies": ["ns-pond contrast set {fit_id}"],
-      "release": "fit-ed5ac7b08c20",
-      "download": null,
-      "sources": [
-        {
-          "repository": null,
-          "commit": null,
-          "path": "fit-ed5ac7b08c20/contrast_sets/sets.jsonl",
-          "sha256": "7a398fa0c1b71acf462669569dc8a53dfb47449ab9bc0dd44c5a5c1e1e4c28af",
-          "role": "the ids: each row's `set` (5,445 sets), with its `family` and `label`"
-        },
-        {
-          "repository": "neurostuff/ns-pond-ingestion-workflow",
-          "commit": "47e84703ba6b89949c7414b86588e1c6b2c0421d",
-          "path": "ingestion_workflow/normalization/contrasts.py",
-          "sha256": "50a72caf711fac087b4b22166671ef41af309610e9cfa0dc9d62163fe3aaf98a",
-          "role": "the code that fits the sets and assigns contrasts to them"
-        }
-      ],
-      "id_form": "<task family>#<n>",
-      "hierarchy": {
-        "kind": "prefix",
-        "separator": "#",
-        "parent_vocabulary": "task_family",
-        "description": "The task family, the id's text before '#'."
-      },
-      "values": null,
-      "notes": "Set ids are minted by a normalization fit and mean nothing outside it, so the release is the fit. The fit directory is not published; only its sha256 is pinned here."
-    },
-    {
-      "name": "contrast_set_orientation",
-      "title": "Contrast set orientation",
-      "legacy_vocabularies": ["ns-pond contrast set orientation {fit_id}"],
-      "release": "fit-ed5ac7b08c20",
-      "download": null,
-      "sources": [
-        {
-          "repository": "neurostuff/ns-pond-ingestion-workflow",
-          "commit": "47e84703ba6b89949c7414b86588e1c6b2c0421d",
-          "path": "ingestion_workflow/normalization/sidecars.py",
-          "sha256": "839a4ed887f71c9e960b8c14c3d96bc500caa0fc0e61ef031c12b496c0f0c0f7",
-          "role": "the ids: `write_contrasts`"
-        }
-      ],
-      "id_form": "same | reversed",
-      "hierarchy": null,
-      "values": ["same", "reversed"],
-      "notes": "Whether the contrast states its set in the set's majority direction. It reads against the same fit as `contrast_set`."
-    },
-    {
       "name": "medical_role",
       "title": "Medical condition role",
-      "legacy_vocabularies": ["astra medical role"],
-      "release": "ns-pond-47e8470",
+      "release": "ns-pond-8195595",
       "download": null,
       "sources": [
         {
           "repository": "neurostuff/ns-pond-ingestion-workflow",
-          "commit": "47e84703ba6b89949c7414b86588e1c6b2c0421d",
+          "commit": "81955958832efbd8760d5195e353ac31a9c61048",
           "path": "ingestion_workflow/normalization/medical.py",
-          "sha256": "6ae5b15f5de4db51be529a2d9734bff2bbdbad65452d89489575dfc570cdb6c3",
+          "sha256": "bc6444650c029ab4322d277b88c417209a2ff8ac324377034c98dc184b83c2ff",
           "role": "the ids: `role`"
         }
       ],
       "id_form": "none | comorbid | primary",
       "hierarchy": null,
       "values": ["none", "comorbid", "primary"],
-      "notes": "none: the item says no diagnosis (healthy); comorbid: it carries a prevalence or history qualifier; primary: otherwise. Succeeded by the ConditionRole enum, which adds at_risk and gives a role to each condition rather than each item; kept to read records written as `astra medical role`."
+      "notes": "none: the item says no diagnosis (healthy); comorbid: it carries a prevalence or history qualifier; primary: otherwise. Succeeded by the ConditionRole enum, which adds at_risk and gives a role to each condition rather than each item."
     },
     {
       "name": "conditions_missing",
       "title": "Conditions missing from a task",
-      "legacy_vocabularies": ["ns-pond conditions missing"],
       "release": "ns-pond-8195595",
       "download": null,
       "sources": [
