@@ -499,8 +499,8 @@ and worth stating, and it is not the same as two sequences differing, which the
 `Table.purpose` answers per table. A table, or a passage of text, often holds coordinates
 with different purposes: the ROIs an analysis was restricted to beside the peaks it found,
 or a connectivity seed beside the regions connected to it. `CoordinateSet` moves the answer
-to the group of coordinates reported together -- a table's row group, keyed as
-`Analysis.source_table_analysis` keys it, or a run of sentences -- and covers text, which
+to the group of coordinates reported together -- a table's row group, keyed by the
+coordinate parse, or a run of sentences -- and covers text, which
 had nowhere to go.
 
 **Measured 2026-10-02** by having gpt-5.6-luna label 250 tables that passed coordinate

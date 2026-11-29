@@ -178,12 +178,6 @@ classes:
         multivalued: true
         inlined: false
         description: The source tables reporting results for this analysis.
-      source_table_analysis:
-        range: ExtractedString
-        description: |-
-          The key of the coordinate-parse analysis this analysis's results were read from: `ParsedAnalysis.key` in neuroimaging-paper-parse, `analysis#<h>`, where `h` hashes the parse analysis's name, space and points. Derived from what was extracted, not where it was read, so a re-parse that extracts the same analysis reaches the same key. When pondie revised the parse, the key is the revision's.
-          This schema stores no coordinates, so reaching an analysis's foci means joining through the parse, and `tables` alone cannot do it: a table usually reports several contrasts and several analyses usually cite the same table. This key is what makes the join exact.
-          Copy it from the bracketed key the stage-1 listing prints beside each parsed analysis. One key and not a list, because one analysis is read from one row group; an analysis whose results span two tables cites both in `tables` and names here the row group that defined it.
       coordinate_space:
         range: ExtractedString
         description: |-
@@ -779,7 +773,7 @@ classes:
           A per-table answer, so it cannot be right for a table whose row groups serve different purposes -- results beside the ROIs they were tested in. Each row group states its own role in a `CoordinateSet`.
   CoordinateSet:
     description: |-
-      A group of coordinates reported together -- a row group of a table, or a run of sentences in the text -- and what it is for. The coordinates stay in the parse, as for tables; this records their role and links them to what they belong to: the analysis a result reports, the regions an anchor locates.
+      A group of coordinates reported together -- a row group of a table, or a run of sentences in the text -- and what it is for. The coordinates stay in the parse, as for tables; this records their role and links them to what they belong to: the analyses that report or use them, the regions an anchor locates.
       A set has one role: its dominant one. The groups come from the table parse, which splits a table by what was tested rather than by what each row is for, so a set can mix roles -- a connectivity results table that lists its own seed as a row. Such a set keeps the role of most of its points, and the odd point takes that role with it. This is a known error, about 1.3% of sets, accepted rather than splitting the parse's groups.
     attributes:
       stable_id:
@@ -794,9 +788,9 @@ classes:
         identifier: true
         description: >-
           The key the coordinate parse gave this set, `ParsedAnalysis.key` in neuroimaging-paper-parse:
-          `analysis#<h>`, the same key `Analysis.source_table_analysis` names, where `h` hashes
-          the set's name, space and points, so the key survives a re-parse that extracts the
-          same set.
+          `analysis#<h>`, where `h` hashes the set's name, space and points, so the key survives
+          a re-parse that extracts the same set. When the parse is revised, the set takes
+          the key the revision gives it.
       role:
         range: ExtractedCoordinateRole
         description: What these coordinates are for.
@@ -807,12 +801,13 @@ classes:
       anchor_kind:
         range: ExtractedAnchorKind
         description: For an `anchor`, what it defines. Absent for every other role.
-      analysis:
+      analyses:
         range: Analysis
+        multivalued: true
         inlined: false
-        description: >-
-          For a `result`, the analysis whose findings these are. The same join `Analysis.source_table_analysis`
-          makes from the other side, here for sets read from the text as well.
+        description: |-
+          The analyses these coordinates belong to: for a `result`, the analyses whose findings they are; for an `anchor` or another role, the analyses that use them, such as each analysis tested in one ROI or seeded at one region. This is the only link from an analysis to its coordinates: an analysis's coordinates are those of the sets that list it.
+          Many-to-many. A set lists every analysis read from it, so a table section the parse keeps as one set lists each of the analyses it holds, and an analysis appears in every set it reports or uses (a result and its seed, peaks split across two tables).
       regions:
         range: Region
         multivalued: true

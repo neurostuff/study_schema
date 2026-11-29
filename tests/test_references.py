@@ -75,7 +75,7 @@ NEUROSTORE_REFERENCES = {
     ("ConnectivityDetails", "target_regions", "Region", True),
     ("ConnectivityEdge", "source_region", "Region", False),
     ("ConnectivityEdge", "target_region", "Region", False),
-    ("CoordinateSet", "analysis", "Analysis", False),
+    ("CoordinateSet", "analyses", "Analysis", True),
     ("CoordinateSet", "regions", "Region", True),
     ("DecodingClass", "condition", "Condition", False),
     ("EEG", "device", "Device", False),
