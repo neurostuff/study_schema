@@ -1,10 +1,9 @@
 {
-  "manifest_version": 1,
+  "manifest_version": 2,
   "vocabularies": [
     {
       "name": "mondo",
       "title": "MONDO Disease Ontology",
-      "legacy_vocabularies": ["MONDO"],
       "release": "2026-09-01",
       "download": {
         "url": "http://purl.obolibrary.org/obo/mondo/releases/2026-09-01/mondo.json",
@@ -24,7 +23,6 @@
     {
       "name": "onvoc",
       "title": "ONVOC",
-      "legacy_vocabularies": ["ONVOC"],
       "release": "1.0.0",
       "download": {
         "url": "https://raw.githubusercontent.com/OpenNeuroOrg/onvoc-widget/05d2df561b62cc0c3fd1a96bf23641c5ff65329c/skos.ttl",
@@ -44,16 +42,15 @@
     {
       "name": "canonical_task",
       "title": "Canonical tasks",
-      "legacy_vocabularies": ["astra canonical task"],
-      "release": "task-inventory-3.1",
+      "release": "task-inventory-3.2",
       "download": null,
       "sources": [
         {
           "repository": "neurostuff/ns-pond-ingestion-workflow",
-          "commit": "47e84703ba6b89949c7414b86588e1c6b2c0421d",
+          "commit": "81955958832efbd8760d5195e353ac31a9c61048",
           "path": "ingestion_workflow/normalization/data/task_inventory_v3.json",
-          "sha256": "a323c235b268524a22a75b73e10e109a324623ac3d56eb8e988fa468513fd01b",
-          "role": "the ids: `tasks[].id` (version 3.1, dated 2026-10-09, 232 tasks)"
+          "sha256": "d709ee560796822104f022a41c46e549336e342dc55106fb6204cc0a552c8f5f",
+          "role": "the ids: `tasks[].id` (version 3.2, dated 2026-11-19, 237 tasks)"
         }
       ],
       "upstream": [
@@ -94,15 +91,14 @@
     {
       "name": "task_family",
       "title": "Task families",
-      "legacy_vocabularies": ["astra task family"],
-      "release": "task-inventory-3.1",
+      "release": "task-inventory-3.2",
       "download": null,
       "sources": [
         {
           "repository": "neurostuff/ns-pond-ingestion-workflow",
-          "commit": "47e84703ba6b89949c7414b86588e1c6b2c0421d",
+          "commit": "81955958832efbd8760d5195e353ac31a9c61048",
           "path": "ingestion_workflow/normalization/data/task_inventory_v3.json",
-          "sha256": "a323c235b268524a22a75b73e10e109a324623ac3d56eb8e988fa468513fd01b",
+          "sha256": "d709ee560796822104f022a41c46e549336e342dc55106fb6204cc0a552c8f5f",
           "role": "the ids: `families`"
         }
       ],
@@ -115,7 +111,7 @@
           "path": "data/task_family_defs.tsv",
           "sha256": "b00e3145294558b8c389679e5339249f639b903067a287af8fd90ef755cf2a3c",
           "license": "MIT",
-          "covers": "19 of the 23 families, by their `family_id`. ns-pond adds animal_behavior, dyadic_interaction_observation, information_evaluation_and_belief and ingestive_behavior."
+          "covers": "19 of the 26 families, by their `family_id`. ns-pond adds animal_behavior, auditory_perception, bodily_sensation, chemosensation, dyadic_interaction_observation, information_evaluation_and_belief and visual_perception."
         }
       ],
       "id_form": "<snake_case family>",
@@ -123,13 +119,15 @@
       "values": [
         "animal_behavior",
         "attentional_cueing",
+        "auditory_perception",
+        "bodily_sensation",
+        "chemosensation",
         "conditioning_and_reinforcement",
         "conflict_and_interference",
         "dyadic_interaction_observation",
         "emotion",
         "executive_and_reasoning",
         "information_evaluation_and_belief",
-        "ingestive_behavior",
         "language",
         "memory_control",
         "metacognition_and_interoception",
@@ -142,164 +140,269 @@
         "reward_and_value_choice",
         "social_cognition_and_games",
         "spatial_navigation",
+        "visual_perception",
         "visual_search_and_tracking",
         "working_memory_span"
       ],
       "notes": null
     },
     {
-      "name": "condition_atom",
-      "title": "Condition atoms",
-      "legacy_vocabularies": ["astra condition atom: {axis}", "astra condition atom"],
-      "release": "ns-pond-47e8470",
+      "name": "task_confidence",
+      "title": "Task confidence",
+      "release": "ns-pond-8195595",
       "download": null,
       "sources": [
         {
           "repository": "neurostuff/ns-pond-ingestion-workflow",
-          "commit": "47e84703ba6b89949c7414b86588e1c6b2c0421d",
-          "path": "ingestion_workflow/normalization/taskcat/conditions.py",
-          "sha256": "86a8500f31c2478723a65140de44f4902d9e277966e2b41e469cb44e8aedb332",
-          "role": "the rules: `ATOMS`, and the family- and task-dependent rewrites in `normalize_condition_ctx`"
+          "commit": "81955958832efbd8760d5195e353ac31a9c61048",
+          "path": "ingestion_workflow/normalization/design.py",
+          "sha256": "ec1e671c7cdf92c6170691f84e293bea5ab9899256fca373f73bccbad6f58cb2",
+          "role": "the ids: `CONFIDENCE`"
+        }
+      ],
+      "id_form": "high | medium | low",
+      "hierarchy": null,
+      "values": ["high", "medium", "low"],
+      "notes": "On a task's name: the task-design model's confidence in the canonical task it chose."
+    },
+    {
+      "name": "condition_atom",
+      "title": "Condition atoms",
+      "release": "condition-vocabulary-3.1.0",
+      "download": null,
+      "sources": [
+        {
+          "repository": "neurostuff/ns-pond-ingestion-workflow",
+          "commit": "81955958832efbd8760d5195e353ac31a9c61048",
+          "path": "ingestion_workflow/normalization/data/condition_vocabulary_v3.json",
+          "sha256": "c3d7827ed74af259f4bebcbe06fb95aa9d92adca07d0227814affe12b25dee13",
+          "role": "the ids: `axes` and each axis's `values` (version 3.1.0, 97 axes, 353 values), and which axes are `open`"
+        },
+        {
+          "repository": "neurostuff/ns-pond-ingestion-workflow",
+          "commit": "81955958832efbd8760d5195e353ac31a9c61048",
+          "path": "ingestion_workflow/normalization/vocabulary.py",
+          "sha256": "274f1819c27c57f9b8f0d3d30393b7b6227341a7d952346ccf44dbcd4fe12ec3",
+          "role": "the rule: `normalize_atom`, which spells, aliases and drops structural axes, and keeps an axis the vocabulary does not list as a local axis"
         }
       ],
       "id_form": "<axis>:<value>, for example congruency:incongruent",
       "hierarchy": {
         "kind": "prefix",
         "separator": ":",
-        "parent_vocabulary": null,
+        "parent_vocabulary": "condition_axis",
         "description": "The axis, the id's text before the first ':'."
       },
       "values": null,
-      "notes": "The legacy entries carry the axis in the vocabulary string and only the value in `value` (`astra condition atom: congruency` / `incongruent`); `astra condition atom` without an axis appears only on unmapped entries. Under this name the id is `<axis>:<value>`, the form the rules themselves produce. The set is open-ended: the rewrites add atoms that `ATOMS` does not list (congruency:neutral, and level:* moved onto another axis), so no value list is pinned."
+      "notes": "On a condition's name, an atom of the condition; on a task's name, an atom the task holds across its conditions. The set is open: an open axis takes values it does not list, and a local axis is kept, so no value list is pinned."
     },
     {
-      "name": "condition_phase",
-      "title": "Condition phases",
-      "legacy_vocabularies": ["astra condition phase"],
-      "release": "ns-pond-47e8470",
+      "name": "condition_axis",
+      "title": "Condition axes",
+      "release": "condition-vocabulary-3.1.0",
       "download": null,
       "sources": [
         {
           "repository": "neurostuff/ns-pond-ingestion-workflow",
-          "commit": "47e84703ba6b89949c7414b86588e1c6b2c0421d",
-          "path": "ingestion_workflow/normalization/taskcat/conditions.py",
-          "sha256": "86a8500f31c2478723a65140de44f4902d9e277966e2b41e469cb44e8aedb332",
-          "role": "the ids: `PHASE`"
+          "commit": "81955958832efbd8760d5195e353ac31a9c61048",
+          "path": "ingestion_workflow/normalization/data/condition_vocabulary_v3.json",
+          "sha256": "c3d7827ed74af259f4bebcbe06fb95aa9d92adca07d0227814affe12b25dee13",
+          "role": "the ids: `axes` (version 3.1.0, 97 axes)"
+        },
+        {
+          "repository": "neurostuff/ns-pond-ingestion-workflow",
+          "commit": "81955958832efbd8760d5195e353ac31a9c61048",
+          "path": "ingestion_workflow/normalization/vocabulary.py",
+          "sha256": "274f1819c27c57f9b8f0d3d30393b7b6227341a7d952346ccf44dbcd4fe12ec3",
+          "role": "the rule: `normalize_atom`, which keeps an axis the vocabulary does not list as a local axis"
         }
       ],
-      "id_form": "<phase>",
+      "id_form": "<axis>, for example congruency",
+      "hierarchy": null,
+      "values": null,
+      "notes": "On a task's name, an axis the task's conditions vary on; on an analysis's name, an axis whose values differ between the contrast's two sides. Open: a local axis is kept, so no value list is pinned."
+    },
+    {
+      "name": "condition_kind",
+      "title": "Condition kinds",
+      "release": "ns-pond-8195595",
+      "download": null,
+      "sources": [
+        {
+          "repository": "neurostuff/ns-pond-ingestion-workflow",
+          "commit": "81955958832efbd8760d5195e353ac31a9c61048",
+          "path": "ingestion_workflow/normalization/design.py",
+          "sha256": "ec1e671c7cdf92c6170691f84e293bea5ab9899256fca373f73bccbad6f58cb2",
+          "role": "the ids: `KINDS`"
+        }
+      ],
+      "id_form": "task_state | rest | fixation | control_state | implicit_baseline",
+      "hierarchy": null,
+      "values": ["task_state", "rest", "fixation", "control_state", "implicit_baseline"],
+      "notes": "The `ConditionKind` enum's values and implicit_baseline, as the task-design model reads a condition. A contrast's baseline type is read from its baseline conditions' kinds."
+    },
+    {
+      "name": "condition_expansion",
+      "title": "Condition name expansions",
+      "release": "ns-pond-8195595",
+      "download": null,
+      "sources": [
+        {
+          "repository": "neurostuff/ns-pond-ingestion-workflow",
+          "commit": "81955958832efbd8760d5195e353ac31a9c61048",
+          "path": "ingestion_workflow/normalization/design.py",
+          "sha256": "ec1e671c7cdf92c6170691f84e293bea5ab9899256fca373f73bccbad6f58cb2",
+          "role": "the field: the answer's `conditions[].expansion`, read by `read`"
+        }
+      ],
+      "id_form": "free text, for example F100 = intense fearful",
+      "hierarchy": null,
+      "values": null,
+      "notes": "Not an id: the task-design model's spelling-out of a condition name the paper abbreviates."
+    },
+    {
+      "name": "contrast_identity",
+      "title": "Contrast identity keys",
+      "release": "ns-pond-8195595",
+      "download": null,
+      "sources": [
+        {
+          "repository": "neurostuff/ns-pond-ingestion-workflow",
+          "commit": "81955958832efbd8760d5195e353ac31a9c61048",
+          "path": "ingestion_workflow/normalization/identity.py",
+          "sha256": "28bff87ffd74eb339b78ebd27c138c5583ccc93ded846010a96292d339d10cfc",
+          "role": "the rule: `key_of`, `v2|kind|measure|task or family|baseline type`"
+        },
+        {
+          "repository": "neurostuff/ns-pond-ingestion-workflow",
+          "commit": "81955958832efbd8760d5195e353ac31a9c61048",
+          "path": "ingestion_workflow/normalization/structure.py",
+          "sha256": "d15518e0a7a87e2cc524d1ee72f568561c79ddc0aa803831e8e5509d750c3372",
+          "role": "the parts: `KINDS`, the measure, and `_baseline_type`"
+        }
+      ],
+      "id_form": "v2|<contrast_kind>|<contrast_measure>|<canonical_task id, family:<task_family id>, or none>|<contrast_baseline_type>",
+      "hierarchy": null,
+      "values": null,
+      "notes": "A key is computed from the analysis's structure and its task's design, not looked up; the rule is the release. The axes the sides differ on are not part of the key; they are `condition_axis` entries on the same name."
+    },
+    {
+      "name": "contrast_kind",
+      "title": "Contrast kinds",
+      "release": "ns-pond-8195595",
+      "download": null,
+      "sources": [
+        {
+          "repository": "neurostuff/ns-pond-ingestion-workflow",
+          "commit": "81955958832efbd8760d5195e353ac31a9c61048",
+          "path": "ingestion_workflow/normalization/structure.py",
+          "sha256": "d15518e0a7a87e2cc524d1ee72f568561c79ddc0aa803831e8e5509d750c3372",
+          "role": "the ids: `KINDS`"
+        }
+      ],
+      "id_form": "<kind>, for example condition_vs_baseline",
       "hierarchy": null,
       "values": [
-        "anticipation",
-        "cue",
-        "outcome",
-        "encoding",
-        "retrieval",
-        "delay",
-        "decision",
-        "response",
-        "rating",
-        "instruction",
-        "stimulus"
+        "conjunction",
+        "correlation",
+        "parametric",
+        "main_effect",
+        "group_by_condition",
+        "condition_interaction",
+        "group_difference",
+        "condition_vs_baseline",
+        "condition_vs_condition",
+        "no_contrast"
       ],
       "notes": null
     },
     {
-      "name": "contrast_key",
-      "title": "Contrast keys",
-      "legacy_vocabularies": ["astra contrast key"],
-      "release": "ns-pond-47e8470",
+      "name": "contrast_measure",
+      "title": "Contrast measures",
+      "release": "ns-pond-8195595",
       "download": null,
       "sources": [
         {
           "repository": "neurostuff/ns-pond-ingestion-workflow",
-          "commit": "47e84703ba6b89949c7414b86588e1c6b2c0421d",
-          "path": "ingestion_workflow/normalization/records.py",
-          "sha256": "703965fc1ef7973745d947472f00849bd20272b8b26de20f33c9c5045fe3dd9c",
-          "role": "the rule: `key = family | target tokens | baseline`"
-        }
-      ],
-      "id_form": "<task family>|<target tokens joined by ;>|<baseline kinds joined by +, or vs:<baseline tokens>, or ->",
-      "hierarchy": {
-        "kind": "prefix",
-        "separator": "|",
-        "parent_vocabulary": "task_family",
-        "description": "The task family, the id's text before the first '|'; `task:<study>/<task>` when the task has no family."
-      },
-      "values": null,
-      "notes": "A key is computed from the contrast, not looked up, so there is no list of keys to pin; the rule is the release."
-    },
-    {
-      "name": "contrast_set",
-      "title": "Contrast sets",
-      "legacy_vocabularies": ["ns-pond contrast set {fit_id}"],
-      "release": "fit-ed5ac7b08c20",
-      "download": null,
-      "sources": [
-        {
-          "repository": null,
-          "commit": null,
-          "path": "fit-ed5ac7b08c20/contrast_sets/sets.jsonl",
-          "sha256": "7a398fa0c1b71acf462669569dc8a53dfb47449ab9bc0dd44c5a5c1e1e4c28af",
-          "role": "the ids: each row's `set` (5,445 sets), with its `family` and `label`"
+          "commit": "81955958832efbd8760d5195e353ac31a9c61048",
+          "path": "ingestion_workflow/normalization/identity.py",
+          "sha256": "28bff87ffd74eb339b78ebd27c138c5583ccc93ded846010a96292d339d10cfc",
+          "role": "the rule: `measure_of`"
         },
         {
           "repository": "neurostuff/ns-pond-ingestion-workflow",
-          "commit": "47e84703ba6b89949c7414b86588e1c6b2c0421d",
-          "path": "ingestion_workflow/normalization/contrasts.py",
-          "sha256": "50a72caf711fac087b4b22166671ef41af309610e9cfa0dc9d62163fe3aaf98a",
-          "role": "the code that fits the sets and assigns contrasts to them"
+          "commit": "81955958832efbd8760d5195e353ac31a9c61048",
+          "path": "ingestion_workflow/normalization/structure.py",
+          "sha256": "d15518e0a7a87e2cc524d1ee72f568561c79ddc0aa803831e8e5509d750c3372",
+          "role": "the ids: `MEASURES`, and `connectivity_of`, which reads the method"
         }
       ],
-      "id_form": "<task family>#<n>",
+      "id_form": "activation, or connectivity:<method>",
       "hierarchy": {
         "kind": "prefix",
-        "separator": "#",
-        "parent_vocabulary": "task_family",
-        "description": "The task family, the id's text before '#'."
+        "separator": ":",
+        "parent_vocabulary": null,
+        "description": "`connectivity`, the id's text before the first ':'; activation has no parent."
       },
       "values": null,
-      "notes": "Set ids are minted by a normalization fit and mean nothing outside it, so the release is the fit. The fit directory is not published; only its sha256 is pinned here."
+      "notes": "<method> is the record's `ConnectivityDetails.connectivity_method` as written, a `ConnectivityMethod` value or the paper's own wording (`connectivity:Pearson correlation`), or `unspecified` when the record gives none; so no value list is pinned."
     },
     {
-      "name": "contrast_set_orientation",
-      "title": "Contrast set orientation",
-      "legacy_vocabularies": ["ns-pond contrast set orientation {fit_id}"],
-      "release": "fit-ed5ac7b08c20",
+      "name": "contrast_baseline_type",
+      "title": "Contrast baseline types",
+      "release": "ns-pond-8195595",
       "download": null,
       "sources": [
         {
           "repository": "neurostuff/ns-pond-ingestion-workflow",
-          "commit": "47e84703ba6b89949c7414b86588e1c6b2c0421d",
-          "path": "ingestion_workflow/normalization/sidecars.py",
-          "sha256": "839a4ed887f71c9e960b8c14c3d96bc500caa0fc0e61ef031c12b496c0f0c0f7",
-          "role": "the ids: `write_contrasts`"
+          "commit": "81955958832efbd8760d5195e353ac31a9c61048",
+          "path": "ingestion_workflow/normalization/structure.py",
+          "sha256": "d15518e0a7a87e2cc524d1ee72f568561c79ddc0aa803831e8e5509d750c3372",
+          "role": "the ids: `BASELINE_TYPE` and `_baseline_type`"
         }
       ],
-      "id_form": "same | reversed",
+      "id_form": "none | implicit | rest | fixation | low_level_control | active_condition",
       "hierarchy": null,
-      "values": ["same", "reversed"],
-      "notes": "Whether the contrast states its set in the set's majority direction. It reads against the same fit as `contrast_set`."
+      "values": ["none", "implicit", "rest", "fixation", "low_level_control", "active_condition"],
+      "notes": "none: a group difference, correlation, parametric contrast, main effect or no contrast with no baseline side; implicit: a baseline side with no levels, or of implicit_baseline conditions; rest, fixation, low_level_control: a baseline of conditions of that one kind (control_state for low_level_control); active_condition: any other baseline."
     },
     {
       "name": "medical_role",
       "title": "Medical condition role",
-      "legacy_vocabularies": ["astra medical role"],
-      "release": "ns-pond-47e8470",
+      "release": "ns-pond-8195595",
       "download": null,
       "sources": [
         {
           "repository": "neurostuff/ns-pond-ingestion-workflow",
-          "commit": "47e84703ba6b89949c7414b86588e1c6b2c0421d",
+          "commit": "81955958832efbd8760d5195e353ac31a9c61048",
           "path": "ingestion_workflow/normalization/medical.py",
-          "sha256": "6ae5b15f5de4db51be529a2d9734bff2bbdbad65452d89489575dfc570cdb6c3",
+          "sha256": "bc6444650c029ab4322d277b88c417209a2ff8ac324377034c98dc184b83c2ff",
           "role": "the ids: `role`"
         }
       ],
       "id_form": "none | comorbid | primary",
       "hierarchy": null,
       "values": ["none", "comorbid", "primary"],
-      "notes": "none: the item says no diagnosis (healthy); comorbid: it carries a prevalence or history qualifier; primary: otherwise. Succeeded by the ConditionRole enum, which adds at_risk and gives a role to each condition rather than each item; kept to read records written as `astra medical role`."
+      "notes": "none: the item says no diagnosis (healthy); comorbid: it carries a prevalence or history qualifier; primary: otherwise. Succeeded by the ConditionRole enum, which adds at_risk and gives a role to each condition rather than each item."
+    },
+    {
+      "name": "conditions_missing",
+      "title": "Conditions missing from a task",
+      "release": "ns-pond-8195595",
+      "download": null,
+      "sources": [
+        {
+          "repository": "neurostuff/ns-pond-ingestion-workflow",
+          "commit": "81955958832efbd8760d5195e353ac31a9c61048",
+          "path": "ingestion_workflow/normalization/sidecars.py",
+          "sha256": "40aaacf15a4c107e89de3af138250145d7b74d5b6665af905472133fa02efe11",
+          "role": "the flag: `write_missing_conditions`"
+        }
+      ],
+      "id_form": "likely",
+      "hierarchy": null,
+      "values": ["likely"],
+      "notes": "On a task's name: the task's analyses name conditions the record does not define, so the record likely missed some of the task's conditions."
     }
   ]
 }

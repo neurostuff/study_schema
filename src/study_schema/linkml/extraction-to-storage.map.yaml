@@ -120,8 +120,8 @@ derivations:
     source_field: ParsedAnalysis.key
     notes: >-
       The `analysis#<h>` key the coordinate parse gave the analysis this set was read from
-      (neuroimaging-paper-parse), the key `Analysis.source_table_analysis` names. It hashes
-      the set's name, space and points, so nothing here is extracted or minted.
+      (neuroimaging-paper-parse). It hashes the set's name, space and points, so nothing here
+      is extracted or minted.
   CoordinateSet.table:
     transform: derive
     source_representation: ingestion_artifact
@@ -254,9 +254,8 @@ derivations:
 conditional_fields:
   Analysis.outcome:
     condition: >-
-      The role of the analysis's coordinate set (CoordinateSet.role, joined through
-      CoordinateSet.analysis or Analysis.source_table_analysis) is result, or no role has
-      been assigned.
+      A coordinate set that lists the analysis (CoordinateSet.analyses) has the role result,
+      or no set listing it has a role assigned.
     notes: >-
       An anchor (roi, seed, stimulation target, node), reference, localization or other
       set was not tested in this study, so it has no outcome. A reported outcome for
