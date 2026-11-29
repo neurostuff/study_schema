@@ -173,7 +173,7 @@ ingestion workflow hands downstream, as contracts both sides validate against:
 
 They live here rather than as a NIMADS extension because the extraction and storage
 records point into them: evidence spans address `ParsedPaper.text_sha256`, and
-`Analysis.source_table_analysis` names a `CoordinateParse` key. NIMADS stays the meta-analysis
+`CoordinateSet.id` is a `CoordinateParse` key. NIMADS stays the meta-analysis
 interchange. A `ParsedPoint`'s `coordinates`, `space` and `values` carry NIMADS's names and
 meaning, so projecting a parse onto a studyset is a field copy.
 
@@ -299,9 +299,6 @@ What each side may rely on:
 
 Not done yet:
 - Neither the workflow nor pondie writes or reads these artifacts.
-- `Analysis.source_table_analysis` and `CoordinateSet.id` in storage and extraction now
-  describe the content key, but pondie still mints the positional `<table id>#<ordinal>`
-  key and spells text keys `prose#`.
 
 ## The contracts as a package
 
@@ -369,20 +366,20 @@ so ingestion, pondie and neurostore read "Talairach & Tournoux 1988" the same wa
 **Vocabularies.** A record's `normalized` entries name the vocabulary each value was placed
 on, and `src/study_schema/vocabularies.json` pins the release of every vocabulary whose ids
 land there: MONDO and ONVOC, the conditions MONDO lacks (each under the MONDO node it falls
-under: mild cognitive impairment), and the pipeline's own canonical tasks, task families,
-condition atoms and phases, contrast keys, contrast sets and their orientation, and medical
-roles. The rule is that a `Normalization.vocabulary` is a manifest name (`mondo`,
+under: mild cognitive impairment), and the pipeline's own canonical tasks, task families and
+the confidence in a task, condition atoms, axes, kinds and name expansions, contrast identity
+keys and their kinds, measures and baseline types, medical roles, and the flag on a task
+missing conditions. The rule is that a `Normalization.vocabulary` is a manifest name (`mondo`,
 `canonical_task`, ...) or an enum this schema defines (`AgeUnit`, `ConditionRole`, `RiskBasis`), and its `value` resolves
 against the release the manifest pins. Each entry gives the release, a download URL and
 sha256 for an external ontology or the source file, commit and sha256 for a vocabulary
 defined in pipeline code, where an id's parent comes from (`is_a`, `skos:broader`, a field,
-or the id's prefix, as in `<family>#<n>`), the strings records written before the rename
-carry (`astra canonical task`, `ns-pond contrast set <fit_id>`), and under `upstream` the
-vocabularies its ids or names are borrowed from. The `hedtsk_*` tasks and 19 of the 23 task
+or the id's prefix, as in `<axis>:<value>`), and under `upstream` the
+vocabularies its ids or names are borrowed from. The `hedtsk_*` tasks and 19 of the 26 task
 families are [HED-task](https://www.hedtags.org/hed-task)'s (MIT), pinned to the
 `hed-standard/hed-task` commit ns-pond's copy was taken from.
-`study_schema.vocabularies.vocabulary(name)` returns one entry and `for_legacy(string)` reads
-a legacy string back to its entry. A reader that loads an ontology loads the release named
+`study_schema.vocabularies.vocabulary(name)` returns one entry; any other string is a
+`KeyError`. A reader that loads an ontology loads the release named
 here, so its ancestors and the normalizer's mapping agree. Moving a release is a change to
 this file, and the normalizer re-maps everything when the pin reaches it.
 

@@ -1,9 +1,9 @@
-"""The vocabulary manifest: every entry loads, and the legacy strings records carry read back."""
+"""The vocabulary manifest: every entry loads by its name, and nothing else is a name."""
 
 import pytest
 
 from study_schema import vocabularies as v
-from study_schema.models import extraction
+from study_schema.models import extraction, storage
 
 NAMES = [
     "mondo",
@@ -11,12 +11,17 @@ NAMES = [
     "condition_extension",
     "canonical_task",
     "task_family",
+    "task_confidence",
     "condition_atom",
-    "condition_phase",
-    "contrast_key",
-    "contrast_set",
-    "contrast_set_orientation",
+    "condition_axis",
+    "condition_kind",
+    "condition_expansion",
+    "contrast_identity",
+    "contrast_kind",
+    "contrast_measure",
+    "contrast_baseline_type",
     "medical_role",
+    "conditions_missing",
 ]
 
 
@@ -59,40 +64,63 @@ def test_a_condition_extension_falls_under_a_mondo_node():
     assert entry.sources[0].repository == "neurostuff/pondie"
 
 
-def test_a_contrast_set_names_its_family():
-    families = v.vocabulary("task_family").values
-    sep = v.vocabulary("contrast_set").hierarchy.separator
-    assert "perceptual_judgment#1589".split(sep)[0] in families
+@pytest.mark.parametrize("family", ["auditory_perception", "visual_perception"])
+def test_the_inventory_families_records_carry_are_task_families(family):
+    assert family in v.vocabulary("task_family").values
+
+
+def test_a_condition_kind_is_a_condition_kind_or_an_implicit_baseline():
+    kinds = {k.value for k in storage.ConditionKind}
+    assert set(v.vocabulary("condition_kind").values) == kinds | {"implicit_baseline"}
 
 
 @pytest.mark.parametrize(
-    "legacy, name",
+    "key",
     [
-        ("MONDO", "mondo"),
-        ("ONVOC", "onvoc"),
-        ("astra canonical task", "canonical_task"),
-        ("astra task family", "task_family"),
-        ("astra condition atom: congruency", "condition_atom"),
-        ("astra condition atom", "condition_atom"),
-        ("astra condition phase", "condition_phase"),
-        ("astra contrast key", "contrast_key"),
-        ("ns-pond contrast set fit-ed5ac7b08c20", "contrast_set"),
-        ("ns-pond contrast set orientation fit-ed5ac7b08c20", "contrast_set_orientation"),
-        ("astra medical role", "medical_role"),
+        # the commonest key of each baseline type in 500 records, and a family, a stated
+        # connectivity method and an unstated one
+        "v2|no_contrast|activation|none|none",
+        "v2|condition_vs_baseline|activation|hedtsk_rest|active_condition",
+        "v2|condition_vs_baseline|activation|tct_bm_bladder_control|implicit",
+        "v2|group_by_condition|activation|hedtsk_finger_tapping|rest",
+        "v2|condition_vs_baseline|activation|hedtsk_n_back|fixation",
+        "v2|condition_vs_condition|activation|tct_face_identity_matching|low_level_control",
+        "v2|group_by_condition|activation|family:executive_and_reasoning|fixation",
+        "v2|condition_vs_condition|connectivity:Pearson correlation|tct_auditory_stimulation|active_condition",
+        "v2|no_contrast|connectivity:unspecified|none|none",
     ],
 )
-def test_legacy_strings_read_back(legacy, name):
-    assert v.for_legacy(legacy).name == name
+def test_a_contrast_identity_key_is_made_of_its_parts(key):
+    version, kind, measure, task, baseline = key.split("|")
+    assert version == "v2"
+    assert kind in v.vocabulary("contrast_kind").values
+    assert baseline in v.vocabulary("contrast_baseline_type").values
+    sep = v.vocabulary("contrast_measure").hierarchy.separator
+    assert measure == "activation" or measure.split(sep, 1)[0] == "connectivity"
+    if task.startswith("family:"):
+        assert task.split(":", 1)[1] in v.vocabulary("task_family").values
 
 
-@pytest.mark.parametrize("other", ["AgeUnit", "astra condition atom: ", "ns-pond contrast set"])
-def test_other_strings_are_not_legacy(other):
-    assert v.for_legacy(other) is None
-
-
-def test_an_unknown_name_is_a_key_error():
+@pytest.mark.parametrize(
+    "old",
+    [
+        # what records carried before normalizers wrote manifest names
+        "MONDO",
+        "astra canonical task",
+        "astra task family",
+        "astra medical role",
+        "condition atom: congruency",
+        "condition context: stimulus",
+        "ns-pond task factor",
+        "ns-pond contrast key v2",
+        "ns-pond contrast kind",
+        "astra contrast key",
+        "ns-pond contrast set fit-ed5ac7b08c20",
+    ],
+)
+def test_a_string_records_carried_before_the_manifest_is_not_a_name(old):
     with pytest.raises(KeyError):
-        v.vocabulary("MONDO")
+        v.vocabulary(old)
 
 
 def test_the_schema_lists_every_name():
