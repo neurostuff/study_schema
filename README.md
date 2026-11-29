@@ -173,7 +173,7 @@ ingestion workflow hands downstream, as contracts both sides validate against:
 
 They live here rather than as a NIMADS extension because the extraction and storage
 records point into them: evidence spans address `ParsedPaper.text_sha256`, and
-`Analysis.source_table_analysis` names a `CoordinateParse` key. NIMADS stays the meta-analysis
+`CoordinateSet.id` is a `CoordinateParse` key. NIMADS stays the meta-analysis
 interchange. A `ParsedPoint`'s `coordinates`, `space` and `values` carry NIMADS's names and
 meaning, so projecting a parse onto a studyset is a field copy.
 
@@ -299,9 +299,6 @@ What each side may rely on:
 
 Not done yet:
 - Neither the workflow nor pondie writes or reads these artifacts.
-- `Analysis.source_table_analysis` and `CoordinateSet.id` in storage and extraction now
-  describe the content key, but pondie still mints the positional `<table id>#<ordinal>`
-  key and spells text keys `prose#`.
 
 ## The contracts as a package
 
