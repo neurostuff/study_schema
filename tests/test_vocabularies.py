@@ -19,6 +19,7 @@ NAMES = [
     "contrast_kind",
     "contrast_measure",
     "contrast_baseline_type",
+    "contrast_direction",
     "medical_role",
     "conditions_missing",
 ]
@@ -67,24 +68,31 @@ def test_a_condition_kind_is_a_condition_kind_or_an_implicit_baseline():
 @pytest.mark.parametrize(
     "key",
     [
-        # the commonest key of each baseline type in 500 records, and a family, a stated
-        # connectivity method and an unstated one
-        "v2|no_contrast|activation|none|none",
-        "v2|condition_vs_baseline|activation|hedtsk_rest|active_condition",
-        "v2|condition_vs_baseline|activation|tct_bm_bladder_control|implicit",
-        "v2|group_by_condition|activation|hedtsk_finger_tapping|rest",
-        "v2|condition_vs_baseline|activation|hedtsk_n_back|fixation",
-        "v2|condition_vs_condition|activation|tct_face_identity_matching|low_level_control",
-        "v2|group_by_condition|activation|family:executive_and_reasoning|fixation",
-        "v2|condition_vs_condition|connectivity:Pearson correlation|tct_auditory_stimulation|active_condition",
-        "v2|no_contrast|connectivity:unspecified|none|none",
+        # the commonest key of each baseline type and of each direction in 500 normalize
+        # records (ns-pond#279's structure), and a family, a stated connectivity method and
+        # an unstated one
+        "v3|no_contrast|activation|none|none|none",
+        "v3|condition_vs_baseline|activation|tct_touch_stimulation|implicit|task>baseline",
+        "v3|condition_vs_baseline|connectivity:seed_based|hedtsk_rest|active_condition|task>baseline",
+        "v3|condition_vs_condition|activation|hedtsk_affective_picture_viewing|low_level_control|none",
+        "v3|condition_vs_baseline|activation|tct_motor_imagery|rest|task>baseline",
+        "v3|condition_vs_baseline|activation|tct_bm_passive_viewing|fixation|task>baseline",
+        "v3|condition_vs_baseline|activation|tct_motor_imagery|rest|baseline>task",
+        "v3|correlation|activation|none|none|positive",
+        "v3|correlation|activation|none|none|negative",
+        "v3|group_difference|activation|none|none|controls>patients",
+        "v3|group_difference|activation|none|none|patients>controls",
+        "v3|group_by_condition|activation|family:executive_and_reasoning|fixation|none",
+        "v3|condition_vs_condition|connectivity:Pearson correlation|tct_auditory_stimulation|active_condition|none",
+        "v3|no_contrast|connectivity:unspecified|none|none|none",
     ],
 )
 def test_a_contrast_identity_key_is_made_of_its_parts(key):
-    version, kind, measure, task, baseline = key.split("|")
-    assert version == "v2"
+    version, kind, measure, task, baseline, direction = key.split("|")
+    assert version == "v3"
     assert kind in v.vocabulary("contrast_kind").values
     assert baseline in v.vocabulary("contrast_baseline_type").values
+    assert direction in v.vocabulary("contrast_direction").values
     sep = v.vocabulary("contrast_measure").hierarchy.separator
     assert measure == "activation" or measure.split(sep, 1)[0] == "connectivity"
     if task.startswith("family:"):

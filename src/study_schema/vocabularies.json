@@ -263,25 +263,25 @@
     {
       "name": "contrast_identity",
       "title": "Contrast identity keys",
-      "release": "ns-pond-8195595",
+      "release": "ns-pond-9369321",
       "download": null,
       "sources": [
         {
           "repository": "neurostuff/ns-pond-ingestion-workflow",
-          "commit": "81955958832efbd8760d5195e353ac31a9c61048",
+          "commit": "93693217a65ed7247178354d044333bb9f41b289",
           "path": "ingestion_workflow/normalization/identity.py",
-          "sha256": "28bff87ffd74eb339b78ebd27c138c5583ccc93ded846010a96292d339d10cfc",
-          "role": "the rule: `key_of`, `v2|kind|measure|task or family|baseline type`"
+          "sha256": "5c87123a5d6a8a4e03d8c15efd1a1127e70138c41e0ea8359f5be0d2a0bb07a6",
+          "role": "the rule: `key_of`, `v3|kind|measure|task or family|baseline type|direction`"
         },
         {
           "repository": "neurostuff/ns-pond-ingestion-workflow",
-          "commit": "81955958832efbd8760d5195e353ac31a9c61048",
+          "commit": "93693217a65ed7247178354d044333bb9f41b289",
           "path": "ingestion_workflow/normalization/structure.py",
-          "sha256": "d15518e0a7a87e2cc524d1ee72f568561c79ddc0aa803831e8e5509d750c3372",
-          "role": "the parts: `KINDS`, the measure, and `_baseline_type`"
+          "sha256": "7bd2dda07da6458e1590a1f2edf9c69206bc71ca5bb6dcc8a6753fdcd0a84e6f",
+          "role": "the parts: `KINDS`, the measure, `_baseline_type` and `_direction`"
         }
       ],
-      "id_form": "v2|<contrast_kind>|<contrast_measure>|<canonical_task id, family:<task_family id>, or none>|<contrast_baseline_type>",
+      "id_form": "v3|<contrast_kind>|<contrast_measure>|<canonical_task id, family:<task_family id>, or none>|<contrast_baseline_type>|<contrast_direction>",
       "hierarchy": null,
       "values": null,
       "notes": "A key is computed from the analysis's structure and its task's design, not looked up; the rule is the release. The axes the sides differ on are not part of the key; they are `condition_axis` entries on the same name."
@@ -289,14 +289,14 @@
     {
       "name": "contrast_kind",
       "title": "Contrast kinds",
-      "release": "ns-pond-8195595",
+      "release": "ns-pond-9369321",
       "download": null,
       "sources": [
         {
           "repository": "neurostuff/ns-pond-ingestion-workflow",
-          "commit": "81955958832efbd8760d5195e353ac31a9c61048",
+          "commit": "93693217a65ed7247178354d044333bb9f41b289",
           "path": "ingestion_workflow/normalization/structure.py",
-          "sha256": "d15518e0a7a87e2cc524d1ee72f568561c79ddc0aa803831e8e5509d750c3372",
+          "sha256": "7bd2dda07da6458e1590a1f2edf9c69206bc71ca5bb6dcc8a6753fdcd0a84e6f",
           "role": "the ids: `KINDS`"
         }
       ],
@@ -350,21 +350,40 @@
     {
       "name": "contrast_baseline_type",
       "title": "Contrast baseline types",
-      "release": "ns-pond-8195595",
+      "release": "ns-pond-9369321",
       "download": null,
       "sources": [
         {
           "repository": "neurostuff/ns-pond-ingestion-workflow",
-          "commit": "81955958832efbd8760d5195e353ac31a9c61048",
+          "commit": "93693217a65ed7247178354d044333bb9f41b289",
           "path": "ingestion_workflow/normalization/structure.py",
-          "sha256": "d15518e0a7a87e2cc524d1ee72f568561c79ddc0aa803831e8e5509d750c3372",
+          "sha256": "7bd2dda07da6458e1590a1f2edf9c69206bc71ca5bb6dcc8a6753fdcd0a84e6f",
           "role": "the ids: `BASELINE_TYPE` and `_baseline_type`"
         }
       ],
       "id_form": "none | implicit | rest | fixation | low_level_control | active_condition",
       "hierarchy": null,
       "values": ["none", "implicit", "rest", "fixation", "low_level_control", "active_condition"],
-      "notes": "none: a group difference, correlation, parametric contrast, main effect or no contrast with no baseline side; implicit: a baseline side with no levels, or of implicit_baseline conditions; rest, fixation, low_level_control: a baseline of conditions of that one kind (control_state for low_level_control); active_condition: any other baseline."
+      "notes": "none: a group difference, correlation, parametric contrast, main effect or no contrast with no baseline side; implicit: a baseline side with no levels, or of implicit_baseline conditions; rest, fixation, low_level_control: a baseline of conditions of that one kind (control_state for low_level_control), on whichever side the baseline is; active_condition: any other baseline."
+    },
+    {
+      "name": "contrast_direction",
+      "title": "Contrast directions",
+      "release": "ns-pond-9369321",
+      "download": null,
+      "sources": [
+        {
+          "repository": "neurostuff/ns-pond-ingestion-workflow",
+          "commit": "93693217a65ed7247178354d044333bb9f41b289",
+          "path": "ingestion_workflow/normalization/structure.py",
+          "sha256": "7bd2dda07da6458e1590a1f2edf9c69206bc71ca5bb6dcc8a6753fdcd0a84e6f",
+          "role": "the ids: `DIRECTIONS`, and `_direction`, which reads them from the record's cells"
+        }
+      ],
+      "id_form": "task>baseline | baseline>task | patients>controls | controls>patients | positive | negative | none",
+      "hierarchy": null,
+      "values": ["task>baseline", "baseline>task", "patients>controls", "controls>patients", "positive", "negative", "none"],
+      "notes": "A contrast's direction against its kind's reference, read from the record's positive and negative cells. condition_vs_baseline: task>baseline, or baseline>task (a deactivation, or a task below an implicit baseline). group_difference, and the group part of group_by_condition: patients>controls or controls>patients, when one side is all healthy. correlation: the association's sign. none: the kind has no reference (two active conditions, two baselines, two patient or two healthy groups, an interaction, a parametric contrast, a main effect, a conjunction, no contrast), and the contrast's sides carry its direction. A sign split's other half takes the inverse: task>baseline and baseline>task, patients>controls and controls>patients, positive and negative swap; none stays none."
     },
     {
       "name": "medical_role",
