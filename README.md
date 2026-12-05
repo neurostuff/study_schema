@@ -365,8 +365,9 @@ so ingestion, pondie and neurostore read "Talairach & Tournoux 1988" the same wa
 
 **Vocabularies.** A record's `normalized` entries name the vocabulary each value was placed
 on, and `src/study_schema/vocabularies.json` pins the release of every vocabulary whose ids
-land there: MONDO and ONVOC, and the pipeline's own canonical tasks, task families and the
-confidence in a task, condition atoms, axes, kinds and name expansions, contrast identity
+land there: MONDO and ONVOC, the conditions MONDO lacks (each under the MONDO node it falls
+under: mild cognitive impairment), and the pipeline's own canonical tasks, task families and
+the confidence in a task, condition atoms, axes, kinds and name expansions, contrast identity
 keys and their kinds, measures and baseline types, medical roles, and the flag on a task
 missing conditions. The rule is that a `Normalization.vocabulary` is a manifest name (`mondo`,
 `canonical_task`, ...) or an enum this schema defines (`AgeUnit`, `ConditionRole`, `RiskBasis`), and its `value` resolves
