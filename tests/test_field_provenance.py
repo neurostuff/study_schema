@@ -4,8 +4,10 @@
 pipeline, or by reading the paper. A field marked neither is claimed by nothing: no prompt
 asks for it and no derivation owes it. A field marked both would be asked for and derived.
 
-Identifiers and type designators are exempt: the pipeline or the class itself supplies them,
-so no provenance decision applies. Marking them anyway is allowed and several classes do.
+Identifiers and type designators are exempt: no provenance decision applies. An identifier
+carries neither mark -- the extractor assigns a `local_id` as structure, and a reader that
+drops "code-filled" slots from a model's answer must not drop it. A type designator may be
+marked, and several are.
 """
 
 from __future__ import annotations
@@ -40,6 +42,16 @@ def test_every_field_declares_exactly_one_provenance(record_view, record_classes
     assert checked > 300
     assert neither == [], "marked neither deterministic nor model_extracted"
     assert both == [], "marked both deterministic and model_extracted"
+
+
+def test_an_identifier_is_not_marked_as_filled_by_code(record_view, record_classes):
+    marked = [
+        f"{name}.{slot.name}"
+        for name, cls in sorted(record_classes.items())
+        for slot in _own_slots(record_view, name, cls)
+        if slot.identifier and DETERMINISTIC in (slot.in_subset or [])
+    ]
+    assert marked == []
 
 
 def test_a_field_filled_by_code_is_never_required_where_the_model_extracts(
