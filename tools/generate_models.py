@@ -128,6 +128,19 @@ def _annotate_value_parents(document: dict, view) -> None:
             definition["x-parents"] = parents
 
 
+def _annotate_recommended(document: dict, view) -> None:
+    """Write each class's recommended slots, in induced order, as `x-recommended`.
+
+    A recommended slot is one a record answers with a value or with an evidence entry
+    stating `extraction_status: not_reported`; JSON Schema cannot say "or", so the list is
+    an annotation and `study_schema.jsonschema.unanswered` is the check.
+    """
+    for cls, definition in _class_definitions(document, view):
+        names = [slot.name for slot in view.class_induced_slots(cls) if slot.recommended]
+        if names:
+            definition["x-recommended"] = names
+
+
 def _empty_is_absent(document: dict) -> None:
     """Make a rule's `value_presence` read `null` and `[]` as absent, as the models write them.
 
@@ -182,6 +195,7 @@ def render() -> dict[Path, str]:
             _annotate_references(document, view)
             _annotate_unique_keys(document, view)
             _annotate_value_parents(document, view)
+            _annotate_recommended(document, view)
             _empty_is_absent(document)
             out[PACKAGE / "jsonschema" / f"{name}.schema.json"] = (
                 json.dumps(_sort_keys(document), indent=2, ensure_ascii=False) + "\n"

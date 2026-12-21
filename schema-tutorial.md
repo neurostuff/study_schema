@@ -257,11 +257,26 @@ The schema checks an entry's shape. The JSON Schema and linkml-validate also eva
 across an entry and its slot, are checked by the repository's tests and by pondie's validator
 (chapter 12).
 
-### 2.4 `required` asks for a value
+### 2.4 `required` asks for a value; `recommended` asks for an answer
 
-`required: true` means the slot must hold a value. A field the paper may leave unsaid is optional,
-and its silence is stated by an evidence entry with `extraction_status: not_reported` -- never by
-an invented value, and never by leaving the slot out with no entry, which reads as unexamined.
+`required: true` means the slot must hold a value. It is kept for what the extractor itself
+writes or builds -- names, labels, a cell's term, an analysis's `effect` and `details` -- which a
+paper cannot leave unsaid.
+
+`recommended: true` marks a fact about the study the paper may not state: `Analysis.prespecification`
+and `spatial_scope`, `Cell.direction`, `Region.definition_method`, `Group.species`,
+`ModelEstimation.model_family`, `Statistic.family`, `Measure.family` and `type`, `Arm.arm_kind`,
+`Timepoint.relation_to_intervention`, `ConnectivityDetails.connectivity_method` and
+`LatentDecompositionDetails.method` and `second_block`. The record answers such a slot either with
+a value or with an evidence entry for its path stating `extraction_status: not_reported`. JSON
+Schema cannot say "or", so the schema leaves the slot optional, lists it as `x-recommended` on its
+class, and `study_schema.jsonschema.unanswered(record)` returns the paths answered neither way.
+Pondie's benchmark records state `prespecification` `not_reported` for 83 of 199 analyses: as a
+required slot it would have demanded a value the paper did not give.
+
+Every other field the paper may leave unsaid is plainly optional, and its silence is stated the
+same way -- never by an invented value, and never by leaving the slot out with no entry, which
+reads as unexamined.
 
 The definition lists on `Study` -- `groups`, `tasks`, `measures` and the rest -- are required too,
 and take `[]` when the paper defines none: an omitted list is a record the extractor did not
@@ -402,7 +417,7 @@ spans both sides.
 |---|---|---|
 | `name` | The source's short label — `methylphenidate`, `sham tDCS`, `waitlist` | — |
 | `description` | What this arm received, completely | — |
-| `arm_kind` | Required: `pharmacological`, `stimulation`, `behavioural_intervention`, `placebo`, `sham`, `active_comparator`, `usual_care`, `no_intervention` | `no_intervention` is a waitlist or untreated *arm*; a rest or fixation period in the scanner is a `Condition`, not this |
+| `arm_kind` | Recommended: `pharmacological`, `stimulation`, `behavioural_intervention`, `placebo`, `sham`, `active_comparator`, `usual_care`, `no_intervention` | `no_intervention` is a waitlist or untreated *arm*; a rest or fixation period in the scanner is a `Condition`, not this |
 | `agent` | The drug, agent or stimulation target, as named | Names only. Dose, unit, route and schedule are not recorded anywhere — see §12.6 |
 
 ### 3.5 `Timepoint`, and how an occasion reaches a model
@@ -410,7 +425,7 @@ spans both sides.
 | Field | Holds | The boundary |
 |---|---|---|
 | `name` | The source's own label — `baseline`, `T0`, `week 12` | Nothing normalizes the name |
-| `relation_to_intervention` | Required: `pre_intervention`, `during_intervention`, `post_intervention`, `single_occasion`, `not_applicable` | `not_applicable` = several occasions but nothing administered (a longitudinal observational study). `single_occasion` = data collected once |
+| `relation_to_intervention` | Recommended: `pre_intervention`, `during_intervention`, `post_intervention`, `single_occasion`, `not_applicable` | `not_applicable` = several occasions but nothing administered (a longitudinal observational study). `single_occasion` = data collected once |
 | `order` | Position in the sequence, from 1 | Carries what `relation_to_intervention` cannot: several `post_intervention` occasions, of which the earliest is the endpoint and the rest are follow-ups |
 | `time_from_intervention` | Elapsed time, in the source's words and units | Free text — "24 h", "six weeks" |
 
@@ -793,7 +808,7 @@ factor is one `ModelTerm` with three levels and the regions on `FactorLevel.regi
 | Field | Holds | The boundary |
 |---|---|---|
 | `name` | The region as the source names it — `aSCC`, `left dlPFC parcel`, `salience network` | Its own words. Mapping onto an anatomical vocabulary happens downstream and needs the original to map from |
-| `definition_method` | Required, **closed**: `atlas`, `prior_literature`, `anatomical_a_priori`, `functional_localizer`, `same_study_analysis` | See below — this is the field the schema cares most about |
+| `definition_method` | Recommended, **closed**: `atlas`, `prior_literature`, `anatomical_a_priori`, `functional_localizer`, `same_study_analysis` | See below — this is the field the schema cares most about |
 | `region_type` | Open: `anatomical`, `atlas_parcel`, `network`, `coordinate_sphere`, `voxel`, `functional_cluster` | What `definition_method` does not settle: an atlas parcel and an anatomical structure can both come from an atlas, and a network is neither |
 | `atlas` | The atlas, parcellation or template as named, with version or parcel index | `definition_method: atlas` records that one was used, not which — which is not enough to pool two studies |
 | `description` | How the source defines it, **including geometry**: "8 mm spheres centered at [0 36 −6]" | Definitional coordinates have no structured slot and belong here, where the evidence span makes them checkable |
@@ -863,7 +878,7 @@ The model's terms and how it was fit, referenced by every analysis whose contras
 
 | Field | Holds | The boundary |
 |---|---|---|
-| `model_family` | Required, open: `glm`, `mixed_effects`, `anova`, `ancova`, `robust_regression`, `correlation` | The queryable form. A method the vocabulary cannot name — ICA, RSA, a decoder — is free text here, and the `details` subclass identifies the method anyway |
+| `model_family` | Recommended, open: `glm`, `mixed_effects`, `anova`, `ancova`, `robust_regression`, `correlation` | The queryable form. A method the vocabulary cannot name — ICA, RSA, a decoder — is free text here, and the `details` subclass identifies the method anyway |
 | `model_type` | Required: the source's own wording, minimally cleaned | "mass-univariate GLM", "representational similarity analysis" |
 | `stage` | Required: the source's word for the stage — run, session, subject, group, or anything else it uses | **A label, not an ordering.** Two records both saying `group` say nothing about their relation |
 | `estimator` | OLS, WLS, ML, REML, permutation, Bayesian… | — |

@@ -27,6 +27,16 @@ One record schema, with evidence as a sidecar. Breaking for every consumer.
   `parquet` extra.
 - **`study_schema.linkml`:** `RECORD`, `EVIDENCE`, `PAPER_PARSE` (was `EXTRACTION`,
   `STORAGE`, `PAPER_PARSE`).
+- **Recommended slots.** Fourteen model-extracted slots that state a fact the paper may not
+  give -- `Analysis.prespecification`, `Analysis.spatial_scope`, `Cell.direction`,
+  `Region.definition_method`, `Group.species`, `ModelEstimation.model_family`,
+  `Statistic.family`, `Measure.family`, `Measure.type`, `Arm.arm_kind`,
+  `Timepoint.relation_to_intervention`, `ConnectivityDetails.connectivity_method`,
+  `LatentDecompositionDetails.method`, `LatentDecompositionDetails.second_block` -- are
+  `recommended` instead of `required`: a record answers each with a value or a
+  `not_reported` evidence entry. The JSON Schema lists them per class as `x-recommended`;
+  `study_schema.jsonschema.recommended(name)` reads them and
+  `study_schema.jsonschema.unanswered(record)` returns the paths answered neither way.
 - **Rules read `null` and `[]` as absent** in the published JSON Schema: a rule's
   `value_presence: ABSENT` accepts a slot that is `null` or empty, and `PRESENT` requires a
   value that is neither, so a record the pydantic models wrote (every unset field `null`)

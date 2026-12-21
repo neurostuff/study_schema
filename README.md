@@ -51,7 +51,7 @@ with `extraction_status: not_reported`; a slot with no entry was not examined, o
 filled by code. LinkML checks a path's spelling but not that it names a slot, so
 `tests/test_evidence_paths.py` walks every path in the examples through SchemaView.
 
-Three rules keep one record valid at every stage:
+Four rules keep one record valid at every stage:
 
 - **A field filled by code is optional.** Every field is marked `deterministic` or
   `model_extracted` (below). A deterministic field -- `Group.is_healthy`,
@@ -59,6 +59,10 @@ Three rules keep one record valid at every stage:
   extracts into, so a record straight from the decoder validates before any derivation
   runs. Classes copied whole from the parse, such as `Bibliography`, keep their own
   required fields.
+- **A fact the paper may not state is recommended, not required.** `Analysis.prespecification`,
+  `Cell.direction`, `Region.definition_method` and eleven more are answered with a value or a
+  `not_reported` evidence entry; `study_schema.jsonschema.unanswered(record)` finds the ones
+  answered neither way (see *Recommended slots* below).
 - **The definition lists are required.** `groups`, `tasks`, `assessments`, `regions`,
   `devices`, `acquisitions`, `preprocessings`, `model_estimations`, `inference_settings` and
   `measures` must be present, `[]` when the paper defines none. Guided decoding drops what a
@@ -271,6 +275,8 @@ parse = CoordinateParse.model_validate_json(path.read_bytes())
 **Reference properties.** A string property that holds another entity's `local_id` carries `"x-reference": "<TargetClass>"` on the property itself, beside its `type`; for a multivalued slot that property is the array, not its `items`. The keyword is set from the LinkML induced slots, so `is_a` and `slot_usage` apply, and only where the range class has an identifier and the slot is not inlined. JSON Schema validators ignore it, and `study_schema.jsonschema.references(name)` returns the same relationships as `Reference(cls, slot, target, multivalued)` named tuples, sorted by class and slot.
 
 **Unique keys.** A class with a LinkML `unique_keys` carries `"x-unique-keys": [[slot, ...], ...]` on its definition, its own keys first and then inherited ones with each key's slots in declared order, and `study_schema.jsonschema.unique_keys(name)` returns them as a dict from class to tuples of slot names.
+
+**Recommended slots.** A class with slots marked LinkML `recommended: true` carries `"x-recommended": [slot, ...]` on its definition. Each is a fact the paper may not state; the record answers it with a value or with an evidence entry for its path stating `extraction_status: not_reported`, and since JSON Schema cannot say "or" the slot itself is optional. `study_schema.jsonschema.recommended(name)` returns the lists, and `study_schema.jsonschema.unanswered(record)` returns the paths of recommended slots a record answers neither way.
 
 **Property order.** Each object's `properties` follow the LinkML's declared slot order, inherited slots included, rather than alphabetical order.
 

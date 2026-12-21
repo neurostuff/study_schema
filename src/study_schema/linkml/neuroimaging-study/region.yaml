@@ -41,15 +41,15 @@ classes:
         any_of:
           - range: RegionDefinition
           - range: string
-        required: true
+        recommended: true
         description: >-
           How the region was delimited, which is a statement about independence: one drawn
           from the study's own prior contrast is not independent of an effect tested inside
           it. Per region, since one analysis may use an atlas mask and a functional ROI at
-          once. Required, so a source that does not say still carries the slot, as
-          `extraction_status: not_reported`. Open vocabulary: write the source's own wording
-          in the field when nothing here fits, because the value is required and a closed
-          range discards the whole region rather than the one unrecognised word.
+          once. Recommended: a source that does not say leaves it unset, with an evidence entry
+          stating `extraction_status: not_reported`. Open vocabulary: write the source's own
+          wording in the field when nothing here fits, because a closed range discards the
+          whole region rather than the one unrecognised word.
 
           Two values are routinely confused and the difference is the entire point of the
           field. `functional_localizer` means a *separate* acquisition or run whose only

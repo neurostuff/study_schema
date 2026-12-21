@@ -158,6 +158,9 @@ schema enforces an entry's shape; pondie's validator enforces the rest:
   no `sets`. A field recorded this way therefore carries **no span**: there is no way to
   cite the sentence that shows the answer was looked for and is not on the page.
 - `extraction_status: extracted` ⇒ the slot holds a value.
+- A **recommended** slot (`recommended: true`, listed per class as `x-recommended` in the JSON
+  Schema) holds a value or has a `not_reported` entry; `study_schema.jsonschema.unanswered`
+  returns the paths that have neither.
 - `unreported_reason` appears only on a `not_reported` entry, and `value_source` only on an
   `extracted` one. Absence of a reason is the ordinary case and claims nothing beyond the
   status: the attribute was examined and the source carries no value.

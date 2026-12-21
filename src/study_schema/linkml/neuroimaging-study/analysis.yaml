@@ -65,7 +65,7 @@ classes:
         any_of:
           - range: Prespecification
           - range: string
-        required: true
+        recommended: true
         description: >-
           Whether this contrast was planned before the data were seen or arrived at
           afterwards.
@@ -100,7 +100,7 @@ classes:
         any_of:
           - range: SpatialScope
           - range: string
-        required: true
+        recommended: true
         description: >-
           Spatial domain of the analysis modelled. The spatial_scope refers to what voxels
           were modelled, not which voxels/brain regions had a correction applied.
@@ -387,7 +387,7 @@ classes:
         any_of:
           - range: StatisticFamily
           - range: string
-        required: true
+        recommended: true
         description: >-
           The statistic used, independent of the thresholding procedure. A t-test
           corrected by permutation is still a `t`.
@@ -438,14 +438,14 @@ classes:
         any_of:
           - range: MeasureFamily
           - range: string
-        required: true
+        recommended: true
         description: Broad imaging or signal family, for coarse filtering.
       type:
         in_subset: [mvp, model_extracted]
         any_of:
           - range: MeasureType
           - range: string
-        required: true
+        recommended: true
         description: Normalized quantity, for cross-study queries.
       source_label:
         in_subset: [mvp, model_extracted]
@@ -534,7 +534,7 @@ classes:
       direction:
         in_subset: [mvp, model_extracted]
         range: Direction
-        required: true
+        recommended: true
         description: >-
           How this cell entered the contrast: the weight's sign for a categorical level, the
           fitted coefficient's sign for a continuous term, or the interaction coefficient's sign
@@ -665,10 +665,11 @@ classes:
         any_of:
           - range: ModelFamily
           - range: string
-        required: true
+        recommended: true
         description: >-
-          Normalized statistical model family, which is the queryable form. Required, so a
-          paper that never says still carries the slot, as `extraction_status: not_reported`.
+          Normalized statistical model family, which is the queryable form. Recommended: a
+          paper that never says leaves it unset, with an evidence entry stating
+          `extraction_status: not_reported`.
           A method the vocabulary cannot name -- ICA, representational similarity, a decoder
           -- is written here as free text; the Analysis.details subclass also identifies the
           method.

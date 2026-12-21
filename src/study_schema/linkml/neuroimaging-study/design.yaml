@@ -102,10 +102,11 @@ classes:
         any_of:
           - range: ArmKind
           - range: string
-        required: true
+        recommended: true
         description: >-
-          What class of thing this arm received. Required, so an arm whose kind the source
-          leaves unclear still carries the slot, as `extraction_status: not_reported`.
+          What class of thing this arm received. Recommended: an arm whose kind the source
+          leaves unclear has it unset, with an evidence entry stating
+          `extraction_status: not_reported`.
       agent:
         in_subset: [model_extracted]
         range: string
@@ -137,10 +138,11 @@ classes:
         any_of:
           - range: TimepointRelation
           - range: string
-        required: true
+        recommended: true
         description: >-
-          Where this occasion sits relative to the intervention. Required, so an occasion
-          the source does not place still carries the slot, as `extraction_status: not_reported`.
+          Where this occasion sits relative to the intervention. Recommended: an occasion the
+          source does not place has it unset, with an evidence entry stating
+          `extraction_status: not_reported`.
       order:
         in_subset: [mvp, model_extracted]
         range: integer

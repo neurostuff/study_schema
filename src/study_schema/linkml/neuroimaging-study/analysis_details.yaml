@@ -211,7 +211,7 @@ classes:
         any_of:
           - range: ConnectivityMethod
           - range: string
-        required: true
+        recommended: true
         description: Method used to estimate connectivity.
       seed_regions:
         in_subset: [model_extracted]
@@ -348,7 +348,7 @@ classes:
         any_of:
           - range: DecompositionMethod
           - range: string
-        required: true
+        recommended: true
         description: >-
           The algorithm that produced the components, which decides what their values and
           signs mean.
@@ -358,7 +358,7 @@ classes:
           - range: SecondBlock
           - range: string
         multivalued: true
-        required: true
+        recommended: true
         description: >-
           What the brain block was decomposed against, one value per additional block, and
           the primary filter on this payload. `[none]` for a decomposition of the brain data
