@@ -1,0 +1,491 @@
+{
+  "extraction_metadata": {
+    "extractor_model": "example-model",
+    "extractor_version": "0.0.0-example",
+    "source_text_hash": "a44901241d8884e85cfead36b324ccb4dba1b0213436ed2a8d216cb8c3803da5",
+    "extraction_date": "2026-12-21"
+  },
+  "local_id": "x7Ex4mpleA01",
+  "description": "Reward anticipation in a monetary incentive delay task.",
+  "groups": [
+    {
+      "local_id": "g1",
+      "name": "participants",
+      "species": "human",
+      "enrolled_count": 20
+    }
+  ],
+  "tasks": [
+    {
+      "local_id": "t1",
+      "name": "monetary incentive delay task",
+      "conditions": [
+        {
+          "local_id": "c_gain",
+          "name": "Gain",
+          "condition_kind": "task_state"
+        },
+        {
+          "local_id": "c_loss",
+          "name": "Loss",
+          "condition_kind": "task_state"
+        },
+        {
+          "local_id": "c_neutral",
+          "name": "Neutral",
+          "condition_kind": "control_state"
+        }
+      ]
+    }
+  ],
+  "assessments": [],
+  "regions": [],
+  "devices": [],
+  "acquisitions": [],
+  "preprocessings": [],
+  "measures": [
+    {
+      "local_id": "m1",
+      "family": "functional_bold",
+      "type": "bold_response"
+    }
+  ],
+  "model_estimations": [
+    {
+      "local_id": "me1",
+      "model_family": "glm",
+      "model_type": "general linear model",
+      "stage": "group",
+      "terms": [
+        {
+          "local_id": "cue",
+          "name": "cue",
+          "type": "categorical",
+          "levels": [
+            {
+              "level": "Gain",
+              "conditions": [
+                "c_gain"
+              ]
+            },
+            {
+              "level": "Loss",
+              "conditions": [
+                "c_loss"
+              ]
+            },
+            {
+              "level": "Neutral",
+              "conditions": [
+                "c_neutral"
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "inference_settings": [
+    {
+      "local_id": "i1",
+      "height_threshold_value": 0.001,
+      "cluster_extent_threshold": 20
+    }
+  ],
+  "analyses": [
+    {
+      "local_id": "a_gain",
+      "name": "Gain > Neutral",
+      "definition": "Gain > Neutral anticipation",
+      "prespecification": "planned",
+      "spatial_scope": "whole_brain",
+      "measure": "m1",
+      "groups": [
+        {
+          "group": "g1"
+        }
+      ],
+      "model_estimation": "me1",
+      "inference_settings": "i1",
+      "tasks": [
+        "t1"
+      ],
+      "effect": {
+        "cells": [
+          {
+            "term": "cue",
+            "level": "Gain",
+            "direction": "positive"
+          },
+          {
+            "term": "cue",
+            "level": "Neutral",
+            "direction": "negative"
+          }
+        ],
+        "statistic": {
+          "family": "t"
+        }
+      },
+      "details": {
+        "details_type": "MassUnivariateDetails"
+      },
+      "outcome": "significant_effect",
+      "coordinate_space": "MNI",
+      "tables": [
+        "tbl1"
+      ]
+    },
+    {
+      "local_id": "a_loss",
+      "name": "Loss > Neutral",
+      "definition": "Loss > Neutral",
+      "prespecification": "planned",
+      "spatial_scope": "whole_brain",
+      "measure": "m1",
+      "groups": [
+        {
+          "group": "g1"
+        }
+      ],
+      "model_estimation": "me1",
+      "inference_settings": "i1",
+      "tasks": [
+        "t1"
+      ],
+      "effect": {
+        "cells": [
+          {
+            "term": "cue",
+            "level": "Loss",
+            "direction": "positive"
+          },
+          {
+            "term": "cue",
+            "level": "Neutral",
+            "direction": "negative"
+          }
+        ],
+        "statistic": {
+          "family": "t"
+        }
+      },
+      "details": {
+        "details_type": "MassUnivariateDetails"
+      },
+      "outcome": "no_significant_effect"
+    }
+  ],
+  "result_reporting": "analyses_reported",
+  "tables": [
+    {
+      "local_id": "tbl1",
+      "table_number": "1",
+      "title": "Gain > Neutral anticipation, MNI coordinates."
+    }
+  ],
+  "coordinate_sets": [
+    {
+      "local_id": "analysis#c89cac5c5bb441bc",
+      "table": "tbl1",
+      "role": "result",
+      "result_kind": "contrast",
+      "analyses": [
+        "a_gain"
+      ]
+    }
+  ],
+  "evidence": [
+    {
+      "path": "description",
+      "extraction_status": "extracted",
+      "value_source": "generated",
+      "sets": [
+        {
+          "source": "model_quote",
+          "spans": [
+            {
+              "text": "Twenty participants performed a monetary incentive delay task.",
+              "start_char": 115,
+              "end_char": 177
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "path": "hypothesis",
+      "extraction_status": "not_reported"
+    },
+    {
+      "path": "groups.0.name",
+      "extraction_status": "extracted",
+      "value_source": "generated",
+      "sets": [
+        {
+          "source": "model_quote",
+          "spans": [
+            {
+              "text": "Twenty participants",
+              "start_char": 115,
+              "end_char": 134
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "path": "groups[0].species",
+      "extraction_status": "extracted",
+      "value_source": "generated",
+      "sets": [
+        {
+          "source": "model_quote",
+          "spans": [
+            {
+              "text": "Twenty participants",
+              "start_char": 115,
+              "end_char": 134
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "path": "groups[0].enrolled_count",
+      "extraction_status": "extracted",
+      "value_source": "reported",
+      "sets": [
+        {
+          "source": "model_quote",
+          "spans": [
+            {
+              "text": "Twenty participants",
+              "start_char": 115,
+              "end_char": 134
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "path": "groups[0].age_mean",
+      "extraction_status": "not_reported",
+      "unreported_reason": "outside_text"
+    },
+    {
+      "path": "tasks[0].name",
+      "extraction_status": "extracted",
+      "value_source": "reported",
+      "sets": [
+        {
+          "source": "model_quote",
+          "spans": [
+            {
+              "text": "monetary incentive delay task",
+              "start_char": 147,
+              "end_char": 176
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "path": "measures[0].family",
+      "extraction_status": "extracted",
+      "value_source": "generated",
+      "sets": [
+        {
+          "source": "literal_match",
+          "spans": [
+            {
+              "text": "Images were thresholded",
+              "start_char": 187,
+              "end_char": 210
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "path": "inference_settings[0].height_threshold_value",
+      "extraction_status": "extracted",
+      "value_source": "reported",
+      "sets": [
+        {
+          "source": "model_quote",
+          "spans": [
+            {
+              "text": "p < 0.001 uncorrected",
+              "start_char": 214,
+              "end_char": 235
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "path": "inference_settings[0].cluster_extent_threshold",
+      "extraction_status": "extracted",
+      "value_source": "reported",
+      "sets": [
+        {
+          "source": "model_quote",
+          "spans": [
+            {
+              "text": "cluster extent of 20 voxels",
+              "start_char": 244,
+              "end_char": 271
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "path": "analyses[0].name",
+      "extraction_status": "extracted",
+      "value_source": "reported",
+      "sets": [
+        {
+          "source": "model_quote",
+          "spans": [
+            {
+              "text": "Table 1 lists the peaks for Gain > Neutral.",
+              "start_char": 380,
+              "end_char": 423
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "path": "analyses[0].outcome",
+      "extraction_status": "extracted",
+      "value_source": "reported",
+      "sets": [
+        {
+          "source": "model_quote",
+          "spans": [
+            {
+              "text": "Table 1 lists the peaks for Gain > Neutral.",
+              "start_char": 380,
+              "end_char": 423
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "path": "analyses[0].coordinate_space",
+      "extraction_status": "extracted",
+      "value_source": "reported",
+      "sets": [
+        {
+          "source": "model_quote",
+          "spans": [
+            {
+              "text": "Coordinates are reported in MNI space.",
+              "start_char": 332,
+              "end_char": 370
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "path": "analyses[0].effect.cells[0].direction",
+      "extraction_status": "extracted",
+      "value_source": "reported",
+      "sets": [
+        {
+          "source": "model_quote",
+          "spans": [
+            {
+              "text": "Gain > Neutral anticipation",
+              "start_char": 485,
+              "end_char": 512
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "path": "analyses[1].name",
+      "extraction_status": "extracted",
+      "value_source": "reported",
+      "sets": [
+        {
+          "source": "model_quote",
+          "spans": [
+            {
+              "text": "Loss > Neutral produced no significant activation.",
+              "start_char": 424,
+              "end_char": 474
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "path": "analyses[1].outcome",
+      "extraction_status": "extracted",
+      "value_source": "reported",
+      "sets": [
+        {
+          "source": "model_quote",
+          "spans": [
+            {
+              "text": "Loss > Neutral produced no significant activation.",
+              "start_char": 424,
+              "end_char": 474
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "path": "result_reporting",
+      "extraction_status": "extracted",
+      "value_source": "reported",
+      "sets": [
+        {
+          "source": "model_quote",
+          "spans": [
+            {
+              "text": "Table 1 lists the peaks for Gain > Neutral.",
+              "start_char": 380,
+              "end_char": 423
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "path": "tables[0].title",
+      "extraction_status": "extracted",
+      "value_source": "reported",
+      "sets": [
+        {
+          "source": "model_quote",
+          "spans": [
+            {
+              "text": "Table 1. Gain > Neutral anticipation, MNI coordinates.",
+              "start_char": 476,
+              "end_char": 530
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "normalized": [
+    {
+      "path": "analyses[0].coordinate_space",
+      "vocabulary": "CoordinateSpace",
+      "status": "mapped",
+      "value": "MNI152",
+      "method": "exact label",
+      "mapping_tool": "pondie.normalization.coordinate_space 0.0.0-example"
+    }
+  ]
+}

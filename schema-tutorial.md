@@ -5,7 +5,7 @@ connect, what each field holds and what it must not be confused with, and how to
 is ambiguous.
 
 This is the teaching document. The schema files under
-[neuroimaging-study-storage/](src/study_schema/linkml/neuroimaging-study-storage/) are the source of truth for what a field
+[neuroimaging-study/](src/study_schema/linkml/neuroimaging-study/) are the source of truth for what a field
 holds, and they win any disagreement with what follows.
 
 ---
@@ -36,7 +36,7 @@ this schema is otherwise careful not to do.
 
 | Part | Chapters | You come out able to |
 |---|---|---|
-| I — Orientation | 1–2 | Place any fact in a layer, and read the wrapper around every value |
+| I — Orientation | 1–2 | Place any fact in a layer, and read the evidence beside every value |
 | II — The entities | 3–7 | Fill everything a study *has*: its frame, its people, its paradigm, its data, its places |
 | III — The model and the result | 8–10 | Encode what was fitted and what was tested, and choose a method payload |
 | IV — The rules | 11–12 | Say "the paper does not report this" correctly, and pass the checks |
@@ -98,7 +98,7 @@ the failure-mode tables always give the false claim rather than the missing fiel
 | **Entities** | What existed in the study? | `Group`, `Task`, `Condition`, `Arm`, `Timepoint`, `Region`, `Assessment`, `Acquisition`, `Device`, `Preprocessing` |
 | **Model** | What was fitted? | `ModelEstimation`, `ModelTerm`, `FactorLevel` |
 | **Result** | What was tested, and what came of it? | `Analysis`, `Effect`, `Cell`, `Statistic`, `Measure`, `AnalysisGroup`, `Mediation`, the eight `AnalysisDetails` subclasses, `InferenceSettings`, `Table`, `StatisticalMap` |
-| **Evidence** | How do we know? | `ExtractedValue` and its typed subtypes, `Evidence`, `EvidenceSet`, `EvidenceSpan` — chapter 2 |
+| **Evidence** | How do we know? | `Evidence`, `EvidenceSet`, `EvidenceSpan`, `Normalization`, held in the record's root lists — chapter 2 |
 
 The first three layers refer **downward** and never upward. No entity knows which model used it; no
 model knows which analysis took a contrast from it. That is what lets one cohort serve twelve
@@ -163,14 +163,14 @@ having been *compared*.
 
 ---
 
-## Chapter 2. Two schemas, one shape
+## Chapter 2. One record, evidence beside it
 
 **Learning goals.** By the end you can
 
-- say what the storage schema and the extraction schema each are for, and which one you fill;
-- read an `ExtractedValue` and its evidence, and say when each of the three evidence statuses applies;
-- explain why `required` constrains the slot and not the answer;
-- say which schema-level constraints survive the projection and which move into the validator.
+- say what the study record is, who writes which part of it, and which part you fill;
+- read an evidence entry, find the slot its path names, and say what its status asserts;
+- explain what `required` asks of a slot;
+- say which schema-level constraints each validator enforces.
 
 ### 2.1 The minimum LinkML
 
@@ -187,62 +187,56 @@ demographics are edited on the `Group`, not on the analysis that names it.
 something — see §2.4. **`unique_keys`** says a combination may not repeat within its container.
 **`rules`** are conditional constraints (if `spatial_scope` is `roi`, `regions` must be present).
 
-### 2.2 Storage, extraction, and the projection
+### 2.2 One record
 
-| | `neuroimaging-study-storage` | `neuroimaging-study-extraction` |
+There is one schema for a paper's record, `neuroimaging-study`: 52 classes and 57 vocabularies
+across 13 modules, plus the evidence module it imports. pondie extracts it, the evidence and
+normalization passes add to it, and neurostore ingests it, all as the same classes.
+
+| | Who fills it | Required? |
 |---|---|---|
-| What it is | The normalized, query-optimized target: typed values bound to vocabularies, no provenance | The immutable record of one extraction: the same shape with every value wrapped in its evidence |
-| Who writes it | The mapper, from an extraction record | A language model reading the paper, plus deterministic passes |
-| Hand-edited? | Never — re-running the mapper regenerates it | Never — produce a new version or a separate correction record |
-| Size | 52 classes, 57 vocabularies, 365 fields, across 13 modules | Generated: the same classes plus the evidence types |
+| fields marked `model_extracted` | a language model reading the paper | as each field says |
+| fields marked `deterministic` | code: the parse, an API, a derivation from other fields | never, where the model extracts: a record is valid before any derivation runs |
+| `local_id` on every entity | the extractor, document-local | always; every reference resolves through it |
+| `stable_id` | the store, the first time it sees an entity | never |
+| `evidence`, `normalized`, `extraction_metadata` | the evidence pass, the normalization pass, the extractor | `extraction_metadata` only |
 
-The extraction schema is **generated** from storage by `pondie.schema.generate`, so the two cannot
-drift. The whole of the projection:
+The record is never hand-edited: produce a new extraction version or a separate correction record.
 
-- fields marked `deterministic` are dropped (code fills them, so there is nothing to read off a page);
-- `id` becomes `local_id`, a plain document-local string; storage mints the real identifier at ingestion;
-- a scalar becomes an `ExtractedString` / `ExtractedInteger` / `ExtractedNumber` / `ExtractedBoolean`;
-- an enum becomes `Extracted<Enum>`, keeping storage's own range — closed where storage is closed,
-  open where storage left an escape hatch;
-- `multivalued` moves *inside* the wrapper: one `Extracted<T>List` over a list, under one evidence
-  record, rather than a list of wrappers;
-- an inlined child is projected too; a reference stays a reference and resolves through `local_id`;
-- `minimum_value`, `rules` and `unique_keys` are **dropped**, because they constrain a scalar and the
-  wrapper is in the way. Those move into `pondie.extraction.record.validate` and `pondie/extraction/record/rules.py` (chapter 12).
+### 2.3 The evidence sidecar
 
-You fill the extraction schema. You read either. Everything this tutorial says about a field is true
-of both, because they are the same field.
-
-### 2.3 The evidence wrapper
+A value sits in its slot bare. What is known about it sits in the record's root `evidence` list,
+in one entry whose `path` names the slot from the root:
 
 ```json
-"acquired_count": {
-  "extraction_status": "extracted",
-  "value": 28,
-  "value_source": "reported",
-  "evidence": {"status": "present",
-               "sets": [{"spans": [{"text": "28 patients were scanned",
-                                    "start_char": 5411, "end_char": 5435}]}]}
-}
+"groups": [{"local_id": "g1", "name": "patients", "species": "human", "acquired_count": 28}],
+"evidence": [
+  {"path": "groups[0].acquired_count", "extraction_status": "extracted", "value_source": "reported",
+   "sets": [{"source": "model_quote",
+             "spans": [{"text": "28 patients were scanned", "start_char": 5411, "end_char": 5435}]}]},
+  {"path": "groups[0].age_mean", "extraction_status": "not_reported", "unreported_reason": "outside_text"}
+]
 ```
 
 | Part | Values | Means |
 |---|---|---|
+| `path` | `slot`, `slot[i].slot`, ... | The slot the entry is about. An inlined list's item is chosen by position; the path ends on a value or a reference, never on an object, and a list takes one entry for the whole list |
 | `extraction_status` | `extracted` / `not_reported` | Whether a usable value was found. There is no third option |
-| `value` | the value | Present exactly when the status is `extracted`; omitted otherwise |
 | `value_source` | `reported` / `generated` | Whether the source states it, or the system built it from what the source states |
 | `unreported_reason` | `ambiguous` / `outside_text` / `cited_elsewhere` / `undetermined` | Why there is no value, where the reason is not the plain one. A qualifier on `not_reported`, never a second way to record silence |
-| `evidence.status` | `present` / `not_found` / `not_applicable` | A span was found / a value was extracted with no span behind it / nothing was extracted |
+| `sets` | `EvidenceSet`s | The spans that support the value; none for `not_reported`, and none for a value no span was found for |
 
-Four invariants, and the validator enforces all four:
+Five invariants:
 
-1. `not_reported` ⇒ no `value`, and `evidence.status: not_applicable`. Such a field therefore carries
-   **no span at all**: there is no way to cite the sentence proving the answer was looked for and is
-   not on the page.
-2. `extracted` ⇒ no `unreported_reason`. A filled slot has no blank to explain.
-3. `evidence.status: present` ⇒ at least one `EvidenceSet`, each with at least one span.
+1. `not_reported` ⇒ the slot is absent from the record, and the entry has no `sets`. Such a field
+   therefore carries **no span at all**: there is no way to cite the sentence proving the answer was
+   looked for and is not on the page.
+2. `extracted` ⇒ the slot holds a value, and the entry has no `unreported_reason`. A filled slot has
+   no blank to explain.
+3. Every `EvidenceSet` has at least one span; the schema refuses an empty one.
 4. Every span satisfies `text == source[start_char:end_char]` against the normalized source text,
    half-open. An offset that does not match is an error, not a rounding problem.
+5. Every `path` names a real slot, and appears in one entry only.
 
 `unreported_reason` is omitted for plain silence, because `not_reported` already says the attribute
 was examined and the source carries no value — a token repeating it would add a word and no fact.
@@ -252,28 +246,32 @@ the extraction instead, and is how a pass declines without the decline reading a
 An `EvidenceSet` is **one independently sufficient** set of spans. Two sets mean either alone would
 do; two spans in one set mean both are needed together.
 
-**A multivalued fact is one wrapper holding a list**, not a list of wrappers — the list usually comes
-from one sentence, and one evidence record covers it. `Group.inclusion_criteria`,
-`Preprocessing.steps`, `MRI.echo_time_seconds` all work this way. The exceptions are lists of
-*references* (`Analysis.tasks`, `FactorLevel.groups`): a `local_id` is not a source-derived value and
-carries no evidence.
+**A multivalued fact takes one entry for the whole list**, not one per item — the list usually comes
+from one sentence, and one evidence entry covers it. `Group.inclusion_criteria`,
+`Preprocessing.steps`, `MRI.echo_time_seconds` all work this way. A list of *references*
+(`Analysis.tasks`, `FactorLevel.groups`) is a list of `local_id`s, and its entry, if it has one, is
+about the list.
 
-### 2.4 `required` is about the slot, not the answer
+The schema checks an entry's shape. The JSON Schema and linkml-validate also evaluate the schema's
+`rules`; the generated pydantic models do not. That a path names a real slot, and the invariants
+across an entry and its slot, are checked by the repository's tests and by pondie's validator
+(chapter 12).
 
-This is the single most misunderstood thing in the schema, and it is worth stating flatly.
+### 2.4 `required` asks for a value
 
-> A required field whose fact the paper never reports is filled with
-> `extraction_status: not_reported`. The slot is present; the answer is that there is no answer.
+`required: true` means the slot must hold a value. A field the paper may leave unsaid is optional,
+and its silence is stated by an evidence entry with `extraction_status: not_reported` -- never by
+an invented value, and never by leaving the slot out with no entry, which reads as unexamined.
 
-`Analysis.measure` is required. A paper vague about what it measured still takes a `Measure` record,
-with `source_label` as given and `not_reported` on the rest. What `required` rules out is *dropping
-the slot* — which would make "no measure" and "measure not stated" the same JSON.
+The definition lists on `Study` -- `groups`, `tasks`, `measures` and the rest -- are required too,
+and take `[]` when the paper defines none: an omitted list is a record the extractor did not
+finish, and guided decoding drops what a schema does not require.
 
-References are the exception that shapes several rules. A reference slot holds an identifier, so it
-has no `not_reported` form: you can point at a record or not point at anything, and there is no third
-state. That is why the schema states both directions of the search-space rule (§9.2) and why the
-"declare a record and mark its fields `not_reported`" move recurs — for `Measure`,
-`InferenceSettings`, `ModelEstimation`, `Device`.
+References shape several rules. A reference slot holds an identifier: you can point at a record or
+not point at anything. That is why the schema states both directions of the search-space rule
+(§9.2) and why the "declare a record and mark its fields `not_reported`" move recurs — for `Measure`,
+`InferenceSettings`, `ModelEstimation`, `Device`. A reference slot may also carry an evidence entry,
+which is how a reference the paper does not settle says so.
 
 ### 2.5 The three axes of per-field metadata
 
@@ -289,20 +287,21 @@ low-priority and inside it.
 `deterministic` is what an API, a parser, or a derivation supplies: bibliographic metadata, PubMed
 publication types, minted identifiers, `Table.coordinate_space`, NeuroVault maps. `model_extracted`
 is everything read off the page. Every field is in exactly one of the two, and
-`pondie.schema.checks.field_provenance` fails if not; identifiers and type designators are in neither by
+`tests/test_field_provenance.py` fails if not; identifiers and type designators are in neither by
 definition.
 
 A derivation need not come from outside the record. `ConnectivityEdge.directionality` is derived from
-a *sibling field* — `ConnectivityDetails.connectivity_method` — through a value map in
-`extraction-to-storage.map.yaml`, because the method decides whether an edge is directed and no
+a *sibling field* — `ConnectivityDetails.connectivity_method` — through the table in the slot's
+description, because the method decides whether an edge is directed and no
 wording of the paper can override it. That is the test for moving a field to `deterministic`: not
 "could a model answer it" but "does anything the record already holds settle it".
 
 ### 2.6 Drill
 
 > A paper says nothing about its scanner's field strength. Two candidate fills: (a) omit
-> `magnetic_field_strength_tesla`; (b) `{"extraction_status": "not_reported", "evidence":
-> {"status": "not_applicable"}}`. Which, and what does the other one cost?
+> `magnetic_field_strength_tesla` and write no evidence entry; (b) omit it and write
+> `{"path": "acquisitions[0].magnetic_field_strength_tesla", "extraction_status": "not_reported"}`.
+> Which, and what does the other one cost?
 
 **Answer.** (b). The field is optional, so (a) validates — but a downstream reader cannot tell a field
 nobody looked at from one that was looked for and is absent, and any count of "how much did this paper
@@ -313,9 +312,10 @@ an assertion, and an omitted slot is not.
 
 | Wrong fill | What it asserts |
 |---|---|
-| A value plus `evidence.status: not_applicable` | A value was extracted from nothing — a contradiction the validator rejects |
+| A value plus a `not_reported` entry for its path | A value was extracted from nothing — a contradiction the validator rejects |
 | `not_reported` with a span | A citation for the absence of a citation; rejected |
-| A list of wrappers where one wrapper over a list belongs | Each item was independently evidenced, and the schema cannot express it anyway |
+| One entry per item where one entry for the list belongs | Each item was independently evidenced; a path with an index on its last segment is not a path |
+| A value wrapped in `{"extraction_status": ..., "value": ...}` | The retired wrapper shape; the schema refuses it, since the slot takes the bare value |
 | An invented value to satisfy a `required` slot | The paper reported something it did not. Worse than `not_reported` in every case |
 
 ---
@@ -1346,7 +1346,7 @@ payload as well would be a second route to one fact, and the two can disagree.
 
 A `ConnectivityEdge` carries `source_region`, `target_region` and `directionality` — and that last one
 is **derived from `connectivity_method`**, not read off the page: only DCM and Granger causality
-support a claim about which region influences which, whatever the paper's wording, so the mapper looks
+support a claim about which region influences which, whatever the paper's wording, so ingestion looks
 it up (§2.5) and leaves it unset for a method written as free text.
 
 Structural covariance shares this payload deliberately: correlating thickness between a seed and every
@@ -1509,11 +1509,11 @@ not change shape because the question changed; the cells do.
 
 > **A value the article does not report takes `extraction_status: not_reported`.**
 
-No vocabulary offers an `unstated` member, and `pondie.schema.checks.linkml` fails the build if one appears —
+No vocabulary offers an `unstated` member, and `tests/test_schema_rules.py` fails the build if one appears —
 silence recorded two ways is silence a query finds half of.
 
-Nothing is lost by that rule, because a `not_reported` wrapper is still **present**: everything the
-slot's presence asserts survives. That a test was run comes from the `Analysis` existing at all; that
+Nothing is lost by that rule, because a `not_reported` slot still has its evidence entry: everything
+that entry asserts survives. That a test was run comes from the `Analysis` existing at all; that
 a table holds no tested effect comes from `non_analysis_content` being filled.
 
 Three things look like silence and are not. Each names something the source *did* report:
@@ -1533,13 +1533,11 @@ Three things look like silence and are not. Each names something the source *did
 
 The closed ones, one field each: `Direction`, `TermType`, `Prespecification`, `EffectPath`,
 `RegionDefinition`, `Modality`, `NullHypothesis`, `PolaritySemantics`, `PerformanceRelation`, and
-`EdgeDirectionality` — which is closed *and* derived, so nine of the ten reach the extraction schema
-and an extractor is asked for nine. `EffectKind` is bound by no field at all (§9.6), which is why the
+`EdgeDirectionality` — which is closed *and* derived, so an extractor is asked for nine of the ten. `EffectKind` is bound by no field at all (§9.6), which is why the
 37 vocabularies come to 26 + 10 + 1.
 
-Whether a field is open or closed is storage's decision, and the projection may not revisit it:
-`pondie.schema.checks.extraction_to_storage_map` fails if extraction opens a closed vocabulary or closes an open
-one. The second direction is the quiet one — closing an open vocabulary works fine and costs you the
+Whether a field is open or closed is decided once, where the field is defined; there is no second
+schema to disagree with it. Of the two ways to change it, closing an open vocabulary is the quiet one — closing an open vocabulary works fine and costs you the
 signal that a value is missing.
 
 An off-vocabulary value is a signal **for review**, not a validation failure. There is one place it
@@ -1577,7 +1575,7 @@ No field in this schema binds a subject-matter vocabulary, and none stores a cog
 construct or domain. Values are the source's own wording; mapping them onto ONVOC, Cognitive Atlas,
 MeSH or an anatomical vocabulary is a **later stage** that reads the free text and its evidence
 sentences. That is why `Region.name` is "the source's own words" and not a normalized anatomical
-label — the downstream mapper needs the original to map from.
+label — the downstream normalizer needs the original to map from.
 
 ### 11.5 Drill
 
@@ -1643,9 +1641,9 @@ change if a different contrast came off the same model?
 is wrong; warnings mean a reviewer has to look.
 
 **Tier 1 — conformance (errors).** Types, required slots, closed vocabularies, the evidence
-invariants of §2.3, span offsets against the normalized text, and the source-text hash. Plus the
-class `rules` the projection dropped — the two on `Analysis` and the non-empty `cells` rule on
-`Effect`.
+invariants of §2.3, every evidence and normalization `path` resolving to a slot, span offsets
+against the normalized text, and the source-text hash. Plus the class `rules`, which the pydantic
+models do not evaluate — the two on `Analysis` and the non-empty `cells` rule on `Effect`.
 
 **Tier 2 — structure (errors).** The invariants LinkML cannot express because they span a multivalued
 nested slot or a sibling class:
@@ -1653,7 +1651,7 @@ nested slot or a sibling class:
 | Check | Catches |
 |---|---|
 | `Cell.term` in scope | A cell naming no term, or a term of a model this analysis does not reach through `inputs_from` |
-| `Cell.level` agrees with its term | A level the term does not declare — the string join the mapper depends on |
+| `Cell.level` agrees with its term | A level the term does not declare — the string join ingestion depends on |
 | `Effect.mediation.mediator` in scope | The same, for the one other term pointer |
 | `inputs_from` acyclic | A model fitted on its own output; a hang as well as a falsehood |
 | term names unique across a chain | A first-level `motion` indistinguishable from a group-level one |
@@ -1803,14 +1801,13 @@ required column leaves out `id`, which every class that has one requires; "Field
 
 ## Appendix B. Where everything is
 
-**The schema.** `neuroimaging-study-storage.yaml` plus thirteen modules under
-[neuroimaging-study-storage/](src/study_schema/linkml/neuroimaging-study-storage/): `subsets`, `design`, `study`, `license`,
+**The schema.** `neuroimaging-study.yaml` plus thirteen modules under
+[neuroimaging-study/](src/study_schema/linkml/neuroimaging-study/): `subsets`, `design`, `study`, `license`,
 `bibliography`, `group`, `task`, `assessment`, `region`, `acquisition`, `analysis_enums`,
 `analysis_details`, `analysis`.
 `analysis_enums` holds 30 of the 57 vocabularies, separately so that the analysis and
 analysis-details modules can both bind to them without either importing the other.
-[neuroimaging-study-extraction/](src/study_schema/linkml/neuroimaging-study-extraction/) is the generated projection and is
-never hand-edited.
+[evidence.yaml](src/study_schema/linkml/evidence.yaml) is the evidence sidecar the record imports.
 
 **The uniqueness rules**, each saying "recorded twice is one thing": `ModelTerm.name` within its
 model, `FactorLevel.level` within its term, `(term, level)` within one `Effect`,
@@ -1819,14 +1816,13 @@ model, `FactorLevel.level` within its term, `(term, level)` within one `Effect`,
 **The checks.**
 
 ```bash
-python3 -m pondie.schema.checks.linkml                    # both schemas load; no rule names a missing slot
-python3 -m pondie.schema.checks.field_provenance --strict # every field says how it gets filled
-python3 -m pondie.schema.checks.extraction_to_storage_map # the projection has not drifted
-python3 -m pondie.schema.generate --check              # the committed extraction tree is current
-python3 -m pytest                              # everything the review layer stands on
-python3 -m pondie.extraction.record.validate --record <id>.extraction.json --text <text>
+linkml-lint -c .linkmllint.yaml --ignore-warnings src/study_schema/linkml/   # the YAML is well-formed
+python tools/generate_models.py --check        # the committed models and JSON Schemas are current
+python tools/validate_examples.py              # valid examples pass, invalid ones fail, in both validators
+python -m pytest                               # provenance marks, priorities, evidence paths, rules
+python3 -m pondie.extraction.record.validate --record <id>.extraction.json --text <text>   # in pondie
 ```
 
 **Worked records.** [representing-models.md §5](representing-models.md#5-worked-models) has twelve,
-each with the sentences from the paper it came from and a referent record. A complete extraction
-record is `examples/run/records/x7Ex4mpleA01.extraction.json`.
+each with the sentences from the paper it came from and a referent record. A complete study
+record, with its evidence, is `examples/run/records/x7Ex4mpleA01.extraction.json`.

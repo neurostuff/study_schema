@@ -41,14 +41,9 @@ CONTRACTS = (
         },
     ),
     Contract(
-        module="extraction",
-        schema=linkml.EXTRACTION,
-        roots={"extraction-record": "Study"},
-    ),
-    Contract(
-        module="storage",
-        schema=linkml.STORAGE,
-        roots={"storage-study": "Study"},
+        module="record",
+        schema=linkml.RECORD,
+        roots={"study-record": "Study"},
     ),
 )
 
@@ -133,6 +128,28 @@ def _annotate_value_parents(document: dict, view) -> None:
             definition["x-parents"] = parents
 
 
+def _empty_is_absent(document: dict) -> None:
+    """Make a rule's `value_presence` read `null` and `[]` as absent, as the models write them.
+
+    The generator renders ABSENT as `not required` and PRESENT as `required`, which test only
+    whether the key is there. The pydantic models write every unset field as `null` and
+    an empty list as `[]`, so a record a model wrote would break every ABSENT rule and pass
+    every PRESENT one by default. This rewrites each rule's postcondition so that ABSENT
+    means null or empty and PRESENT means a value that is neither.
+    """
+    for _, definition in document["$defs"].items():
+        for rule in definition.get("allOf", []):
+            then = rule.get("then")
+            if not then:
+                continue
+            properties = then.setdefault("properties", {})
+            absent = then.pop("not", {}).get("required", [])
+            for name in absent:
+                properties[name] = {"anyOf": [{"type": "null"}, {"maxItems": 0, "type": "array"}]}
+            for name in then.get("required", []):
+                properties[name] = {"minItems": 1, "not": {"type": "null"}}
+
+
 def _sort_keys(node, declared_order: bool = False):
     """Sort every object's keys, except a `properties` object, which keeps the generator's order."""
     if isinstance(node, list):
@@ -165,6 +182,7 @@ def render() -> dict[Path, str]:
             _annotate_references(document, view)
             _annotate_unique_keys(document, view)
             _annotate_value_parents(document, view)
+            _empty_is_absent(document)
             out[PACKAGE / "jsonschema" / f"{name}.schema.json"] = (
                 json.dumps(_sort_keys(document), indent=2, ensure_ascii=False) + "\n"
             )

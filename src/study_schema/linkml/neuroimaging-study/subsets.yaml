@@ -1,0 +1,60 @@
+id: https://neurostuff.org/schemas/neuroimaging-study/subsets
+name: neuroimaging-study-subsets
+title: Neuroimaging Study Subsets Module
+description: >-
+  Named subsets of the study schema. The full schema is the source of truth and is never
+  narrowed in place; a subset marks a slice of it that some consumer cares about. No
+  generator derives a narrowed schema from the marks; they are marks only.
+
+  This module holds no classes. It exists as a leaf that every other module imports,
+  because the modules import each other but never the entrypoint: a subset referenced by
+  an attribute in analysis.yaml has to be resolvable from analysis.yaml. This is the same
+  reason the shared vocabularies live in analysis_enums.
+prefixes:
+  linkml: https://w3id.org/linkml/
+  neurostudy: https://neurostuff.org/schemas/neuroimaging-study/
+imports:
+  - linkml:types
+default_prefix: neurostudy
+default_range: string
+
+subsets:
+
+  mvp:
+    description: >-
+      Fields the first production release extracts and stores. Membership is chosen by
+      hand, field by field, by adding `in_subset: [mvp]` to an attribute. Identifiers and
+      type designators are always included and are never marked.
+
+      An attribute is the only thing marked. A class has no mark of its own: it survives
+      into the MVP when a marked attribute's range points at it, so leaving every
+      attribute of a class unmarked is how that whole entity is dropped.
+
+      Orthogonal to how a field gets filled (`deterministic` and `model_extracted` below)
+      and to the review urgency in storage-parameter-priorities.yaml. A field can be
+      deterministic and still be outside the MVP, or low priority and inside it, so the
+      axes never collapse into one.
+
+  deterministic:
+    description: >-
+      Filled by code rather than by reading the source: an API or web-service lookup, a
+      locally stored dataset, a value derived from other fields, or an identifier the
+      pipeline generates. Re-running the pipeline reproduces the value exactly.
+
+      A deterministic slot is never required on a class the model extracts into, so a record
+      is valid before any derivation has run.
+
+      Identifiers and type designators belong here by definition and are never marked, in
+      the same way they are never marked for a schema-slice subset: no language model
+      could supply them.
+
+  model_extracted:
+    description: >-
+      Filled by a language model reading the source. The value is a claim about a
+      publication, so it carries an entry in the record's `evidence` list and the only way to
+      change it is to re-run the extractor.
+
+      Every field is in exactly one of `deterministic` and `model_extracted`, which
+      tests/test_field_provenance.py enforces. Neither is a standalone schema: the two are
+      interleaved down every path from the tree root, so pruning to either alone strands the
+      other's fields.

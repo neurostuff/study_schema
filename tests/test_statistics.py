@@ -8,7 +8,7 @@ from study_schema.statistics import (
     point_side,
 )
 
-ENUMS = linkml.EXTRACTION.parent / "neuroimaging-paper-parse" / "parse_enums.yaml"
+ENUMS = linkml.PAPER_PARSE.parent / "neuroimaging-paper-parse" / "parse_enums.yaml"
 
 
 def test_kind_sets_match_the_schema_annotations():

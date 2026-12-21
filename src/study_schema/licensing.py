@@ -2,7 +2,7 @@
 
 Nothing in a parsed paper or a record says this; it is derived here from the facts they
 hold. ``REDISTRIBUTABLE_LICENSES`` is the LicenseId values annotated ``redistributable`` in
-neuroimaging-study-storage/license.yaml, and ``REDISTRIBUTABLE_ACCESS`` the CopyAccess values
+neuroimaging-study/license.yaml, and ``REDISTRIBUTABLE_ACCESS`` the CopyAccess values
 annotated ``redistribution: by_license`` in neuroimaging-paper-parse/parse_enums.yaml;
 tests/test_licensing.py keeps them equal.
 

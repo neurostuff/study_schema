@@ -2,9 +2,9 @@
 
     from study_schema.jsonschema import load
     load("coordinate-parse")   # -> dict
-    value_children("storage-study", "Modality")["MRI"]   # -> ("fMRI", "sMRI", "dMRI", "MRS")
+    value_children("study-record", "Modality")["MRI"]   # -> ("fMRI", "sMRI", "dMRI", "MRS")
 
-Names: parsed-paper, coordinate-parse, extraction-record, storage-study.
+Names: parsed-paper, coordinate-parse, study-record.
 """
 
 from __future__ import annotations
@@ -13,7 +13,7 @@ import json
 from importlib import resources
 from typing import Any, NamedTuple
 
-NAMES = ("parsed-paper", "coordinate-parse", "extraction-record", "storage-study")
+NAMES = ("parsed-paper", "coordinate-parse", "study-record")
 
 
 def load(name: str) -> dict[str, Any]:

@@ -1,14 +1,14 @@
 """The LinkML schemas the package is generated from, as paths into the installed package.
 
-    EXTRACTION     neuroimaging-study-extraction.yaml   pondie -> ingester
-    STORAGE        neuroimaging-study-storage.yaml      ingester -> neurostore
-    PAPER_PARSE    neuroimaging-paper-parse.yaml        ingestion -> pondie, ingester
+    RECORD         neuroimaging-study.yaml          the study record: pondie -> pipeline -> neurostore
+    EVIDENCE       evidence.yaml                    the evidence sidecar RECORD imports
+    PAPER_PARSE    neuroimaging-paper-parse.yaml    ingestion -> pondie, ingester
 """
 
 from pathlib import Path
 
 _DIRECTORY = Path(__file__).parent
 
-EXTRACTION = _DIRECTORY / "neuroimaging-study-extraction.yaml"
-STORAGE = _DIRECTORY / "neuroimaging-study-storage.yaml"
+RECORD = _DIRECTORY / "neuroimaging-study.yaml"
+EVIDENCE = _DIRECTORY / "evidence.yaml"
 PAPER_PARSE = _DIRECTORY / "neuroimaging-paper-parse.yaml"

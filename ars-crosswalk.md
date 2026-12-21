@@ -217,7 +217,7 @@ Both gaps were closed:
   `Timepoint.order`. Populated only where the source states or plainly implies a sequence — a
   dose series, a load or difficulty series, an ordinal severity grading — and left unset for a
   nominal factor, where numbering the levels in the order they happened to be written would
-  assert an ordinal structure the design does not have. The mapper copies it and never
+  assert an ordinal structure the design does not have. Ingestion copies it and never
   synthesizes it.
 
 - **`Analysis.prespecification`** (finding 6): `preregistered` / `exploratory`, required so that

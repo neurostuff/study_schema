@@ -5,7 +5,7 @@ import pytest
 import yaml
 from pydantic import ValidationError
 
-from conftest import EXAMPLES, load
+from conftest import EXAMPLES, load, minimal_record
 from study_schema import jsonschema, linkml
 from study_schema.licensing import (
     REDISTRIBUTABLE_ACCESS,
@@ -13,10 +13,10 @@ from study_schema.licensing import (
     abstract_may_be_redistributed,
     text_may_be_redistributed,
 )
-from study_schema.models import extraction, paper_parse, storage
+from study_schema.models import paper_parse, record
 
 LICENSES = EXAMPLES / "licenses"
-LINKML = linkml.STORAGE.parent
+LINKML = linkml.RECORD.parent
 # name -> (text may be passed on, abstract may be passed on)
 VALID = {
     "tdm_manuscript_of_open_article": (False, True),
@@ -57,7 +57,7 @@ def _paper_with(example: dict, example_paths) -> dict:
 
 
 def test_the_sets_match_the_schema_annotations():
-    codes = _values(LINKML / "neuroimaging-study-storage" / "license.yaml", "LicenseId")
+    codes = _values(LINKML / "neuroimaging-study" / "license.yaml", "LicenseId")
     access = _values(LINKML / "neuroimaging-paper-parse" / "parse_enums.yaml", "CopyAccess")
     assert {c for c, spec in codes.items() if (spec.get("annotations") or {}).get("redistributable")} == REDISTRIBUTABLE_LICENSES
     assert {a for a, spec in access.items() if spec["annotations"]["redistribution"] == "by_license"} == REDISTRIBUTABLE_ACCESS
@@ -81,7 +81,7 @@ def test_the_sets_match_the_schema_annotations():
 def test_redistribution(license, access, expected):
     if access is None:
         assert abstract_may_be_redistributed(license) is expected
-        assert abstract_may_be_redistributed(storage.License.model_validate(license)) is expected
+        assert abstract_may_be_redistributed(record.License.model_validate(license)) is expected
     else:
         copy = {"route": "pmc", "license": license, "access": access}
         assert text_may_be_redistributed(copy) is expected
@@ -318,21 +318,21 @@ def _definitions(kind):
     return where
 
 
-def test_the_shared_bibliography_is_defined_once_in_storage():
+def test_the_shared_bibliography_is_defined_once_in_the_record_schema():
     classes, enums = _definitions("classes"), _definitions("enums")
     for name in SHARED_CLASSES:
-        assert len(classes[name]) == 1 and classes[name][0].startswith("neuroimaging-study-storage/"), (name, classes[name])
+        assert len(classes[name]) == 1 and classes[name][0].startswith("neuroimaging-study/"), (name, classes[name])
     for name in SHARED_ENUMS:
-        assert len(enums[name]) == 1 and enums[name][0].startswith("neuroimaging-study-storage/"), (name, enums[name])
-    codes = _values(LINKML / "neuroimaging-study-storage" / "license.yaml", "LicenseId")
+        assert len(enums[name]) == 1 and enums[name][0].startswith("neuroimaging-study/"), (name, enums[name])
+    codes = _values(LINKML / "neuroimaging-study" / "license.yaml", "LicenseId")
     assert "publisher-tdm" not in codes
 
 
-def test_the_parse_imports_the_bibliography_and_storage_never_imports_the_parse():
+def test_the_parse_imports_the_bibliography_and_the_record_never_imports_the_parse():
     imports = lambda path: yaml.safe_load(path.read_text()).get("imports") or []
     for module in ("paper", "header"):
-        assert "../neuroimaging-study-storage/bibliography" in imports(LINKML / "neuroimaging-paper-parse" / f"{module}.yaml")
-    for path in (LINKML / "neuroimaging-study-storage").glob("*.yaml"):
+        assert "../neuroimaging-study/bibliography" in imports(LINKML / "neuroimaging-paper-parse" / f"{module}.yaml")
+    for path in (LINKML / "neuroimaging-study").glob("*.yaml"):
         assert not any("paper-parse" in item for item in imports(path)), path
 
 
@@ -344,60 +344,61 @@ def _class_of(field):
     return (args[0] if args else annotation).__name__
 
 
-def test_every_copy_in_the_map_names_a_field_that_exists_with_the_same_class():
-    derivations = yaml.safe_load((LINKML / "extraction-to-storage.map.yaml").read_text())["derivations"]
-    copies = {target: d for target, d in derivations.items() if d.get("transform") == "copy"}
-    assert set(copies) == {"Study.bibliography", "Study.identifiers"}
-    for target, derivation in copies.items():
-        assert derivation["source_artifact"] == "neuroimaging-paper-parse/ParsedPaper"
-        source_class, source_field = derivation["source_field"].split(".")
-        target_class, target_field = target.split(".")
-        source = getattr(paper_parse, source_class).model_fields[source_field]
-        stored = getattr(storage, target_class).model_fields[target_field]
-        assert _class_of(source) == _class_of(stored), target
+@pytest.mark.parametrize(
+    "target, source",
+    [("Study.bibliography", "ParsedPaper.bibliography"), ("Study.identifiers", "ArtifactHeader.identifiers")],
+)
+def test_each_copied_field_has_the_class_of_its_parse_source(target, source):
+    source_class, source_field = source.split(".")
+    target_class, target_field = target.split(".")
+    parsed = getattr(paper_parse, source_class).model_fields[source_field]
+    stored = getattr(record, target_class).model_fields[target_field]
+    assert _class_of(parsed) == _class_of(stored), target
 
 
 @pytest.mark.parametrize("name", VALID)
-def test_the_storage_study_holds_the_parsed_papers_bibliography_unchanged(name, example_paths):
-    # One class on both sides: the parse's dump is a storage Study's bibliography as it is.
+def test_the_record_holds_the_parsed_papers_bibliography_unchanged(name, example_paths):
+    # One class on both sides: the parse's dump is the record's bibliography as it is.
     validator = pytest.importorskip("jsonschema", reason="optional: JSON Schema validation")
     parsed = paper_parse.ParsedPaper.model_validate(_paper_with(load(LICENSES / f"{name}.json"), example_paths))
-    study = {
-        "id": "x7Ex4mpleA01",
-        "bibliography": parsed.bibliography.model_dump(mode="json"),
-        "identifiers": parsed.header.identifiers.model_dump(mode="json"),
-    }
+    study = minimal_record(
+        bibliography=parsed.bibliography.model_dump(mode="json"),
+        identifiers=parsed.header.identifiers.model_dump(mode="json"),
+    )
 
-    stored = storage.Study.model_validate(study)
-    validator.validate(study, jsonschema.load("storage-study"))
+    stored = record.Study.model_validate(study)
+    validator.validate(study, jsonschema.load("study-record"))
     assert stored.bibliography.model_dump(mode="json") == study["bibliography"]
     assert stored.identifiers.model_dump(mode="json") == study["identifiers"]
     assert abstract_may_be_redistributed(stored.bibliography.license) is VALID[name][1]
 
 
-def test_the_record_carries_no_bibliographic_fact():
-    assert not {"bibliography", "identifiers", "title", "language", "study_type", "license"} & set(extraction.Study.model_fields)
+def test_the_record_holds_bibliographic_facts_only_as_the_parse_s_objects():
+    fields = record.Study.model_fields
+    assert not {"title", "language", "study_type", "license"} & set(fields)
+    # Copied from the parse, never extracted, so a record from the extractor omits them.
+    assert not fields["bibliography"].is_required()
+    assert not fields["identifiers"].is_required()
 
 
-def test_storage_refuses_a_licence_outside_the_contract():
+def test_the_record_refuses_a_licence_outside_the_contract():
     validator = pytest.importorskip("jsonschema", reason="optional: JSON Schema validation")
     def study(license):
-        return {"id": "x7Ex4mpleA01", "bibliography": {"title": "An example", "license": license}}
+        return minimal_record(bibliography={"title": "An example", "license": license})
     tdm_code = study({"license_id": "publisher-tdm", "determination": "stated", "stated_by": "jats", "stated_as": "TDM"})
     with pytest.raises(ValidationError, match="license_id"):
-        storage.Study.model_validate(tdm_code)
+        record.Study.model_validate(tdm_code)
     with pytest.raises(validator.ValidationError):
-        validator.validate(tdm_code, jsonschema.load("storage-study"))
+        validator.validate(tdm_code, jsonschema.load("study-record"))
     with pytest.raises(validator.ValidationError):
-        validator.validate(study({**ARR, "stated_by": "crossref"}), jsonschema.load("storage-study"))
+        validator.validate(study({**ARR, "stated_by": "crossref"}), jsonschema.load("study-record"))
 
 
-def test_storage_requires_the_bibliography():
-    with pytest.raises(ValidationError, match="bibliography"):
-        storage.Study.model_validate({"id": "x7Ex4mpleA01"})
+def test_the_record_does_not_require_the_bibliography():
+    record.Study.model_validate(minimal_record())
 
 
 def test_a_licence_id_is_spelled_one_way_in_code_documents_and_databases():
     # The value a document or a database column holds is the name code writes.
-    for schema_module in (paper_parse, storage):
+    for schema_module in (paper_parse, record):
         assert {m.name for m in schema_module.LicenseId} == {m.value for m in schema_module.LicenseId}

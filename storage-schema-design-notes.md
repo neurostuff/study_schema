@@ -2,7 +2,7 @@
 
 Why the storage schema is shaped the way it is: the reasoning behind a decision, the
 alternatives weighed against it, and the measurement that settled it. The field
-definitions themselves are in [neuroimaging-study-storage/](src/study_schema/linkml/neuroimaging-study-storage/)
+definitions themselves are in [neuroimaging-study/](src/study_schema/linkml/neuroimaging-study/)
 and say what each field *is*; [representing-models.md](representing-models.md) says how to
 use them; [analysis-entities.md](analysis-entities.md) says what owns what. This holds the
 part none of those should carry.
@@ -244,8 +244,8 @@ instrument-bearing groups are wrong-shaped under it. The binding belongs at grou
 
 ### The cost that was accepted
 
-`pondie.schema.generate` carries plain references through unwrapped, so the link has no
-`ExtractedValue`: no evidence span, no `extraction_status`. The justifying quote moves to
+The extraction projection carried plain references through unwrapped, so the link had no
+evidence span and no `extraction_status`. The justifying quote moved to
 `Assessment.description`, whose wording now asks for the purpose the source gave for
 administering the instrument.
 
@@ -406,9 +406,8 @@ covariance do not, whatever the paper's wording — and the field's own descript
 it is asking for a chance to disagree with the method, and the corpus took the chance: of 23 edges
 on 2026-08-14, 16 sat on `dcm` and **five of those were marked `undirected`**, which DCM cannot be.
 
-It therefore became a lookup in `derivations.ConnectivityEdge.directionality.value_map` in
-[extraction-to-storage.map.yaml](src/study_schema/linkml/extraction-to-storage.map.yaml) — two directed values, six
-undirected, one line each.
+It therefore became a lookup on the method, stated in the slot's description — two directed
+values, six undirected.
 
 ### What the derivation cannot do
 
@@ -468,8 +467,8 @@ analysis's space — a table can be parsed as one space while the analysis repor
 
 The cost is that `Analysis.coordinate_space` has two fillers while the provenance subsets are
 exclusive by design. It stays `model_extracted`, because the model is the only filler that can read
-a page; a value the builder derived from the parse carries `evidence.status: not_found`, there being
-no quote for it. That is a real blemish on the `deterministic`/`model_extracted` split, and it is
+a page; a value the builder derived from the parse has an `extracted` evidence entry with no
+`sets`, there being no quote for it. That is a real blemish on the `deterministic`/`model_extracted` split, and it is
 smaller than an invariant nobody enforces.
 
 ## A scanner is a thing the study has

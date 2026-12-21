@@ -1,0 +1,37 @@
+# Changelog
+
+## 0.3.0 (unreleased)
+
+One record schema, with evidence as a sidecar. Breaking for every consumer.
+
+- **One record.** `neuroimaging-study.yaml` (was `neuroimaging-study-storage.yaml`) is the
+  record pondie extracts, the pipeline normalizes and neurostore ingests. The generated
+  `neuroimaging-study-extraction` tree and the `Extracted<T>` wrappers are gone; values sit
+  in their slots bare. `study_schema.models.record.Study` and the `study-record` JSON Schema
+  replace `models.extraction` / `extraction-record` and `models.storage` / `storage-study`.
+- **Evidence sidecar.** `evidence.yaml` (was `extraction-evidence.yaml`) gives `Study` three
+  root lists through the `ExtractedRecord` mixin: `evidence` (one `Evidence` per slot path:
+  `extraction_status`, `value_source`, `unreported_reason`, `sets`, `unlocated_quotes`),
+  `normalized` (`Normalization`, now with `path`) and `extraction_metadata`. `Evidence.status`
+  (`EvidenceStatus`) is dropped: it is derivable from `extraction_status` and `sets`.
+- **`local_id` everywhere.** Every entity's identifier is `local_id` (was `id` in storage);
+  `stable_id` is a shared slot on the 18 entity classes.
+- **Deterministic slots are optional** where the model extracts (`Study.bibliography` was
+  required).
+- **Definition lists are required**, `[]` allowed: `groups`, `tasks`, `assessments`,
+  `regions`, `devices`, `acquisitions`, `preprocessings`, `model_estimations`,
+  `inference_settings`, `measures`.
+- **Deleted:** `extraction-to-storage.map.yaml`, `extraction-deviations.yaml` (its
+  `required_additions` are in `evidence.yaml`, its slot instructions in the slot
+  descriptions), `models/storage.py`, `models/extraction.py`, `study_schema.parquet` and the
+  `parquet` extra.
+- **`study_schema.linkml`:** `RECORD`, `EVIDENCE`, `PAPER_PARSE` (was `EXTRACTION`,
+  `STORAGE`, `PAPER_PARSE`).
+- **Rules read `null` and `[]` as absent** in the published JSON Schema: a rule's
+  `value_presence: ABSENT` accepts a slot that is `null` or empty, and `PRESENT` requires a
+  value that is neither, so a record the pydantic models wrote (every unset field `null`)
+  validates. LinkML's own rendering tests only whether the key is there.
+- The paper-parse schema and its generated artefacts are unchanged.
+- The field-provenance and parameter-priority checks moved here from pondie, as tests, with
+  a check that every evidence path resolves to a slot. CI runs linkml-lint and both
+  validators over valid and invalid examples.

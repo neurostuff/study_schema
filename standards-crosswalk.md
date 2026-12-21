@@ -191,7 +191,7 @@ picks, the record asserts something false about the other threshold.
 This was found while writing the crosswalk rather than being in the plan, and it is the cheapest
 of the gaps to close: a small `Threshold` class with `{level, value, type, correction_method}`,
 multivalued on `InferenceSettings`, subsumes all three current slots and the correction. It is also
-the most invasive to `extraction-to-storage.map.yaml` for the same reason.
+the most invasive to the record's consumers for the same reason.
 
 Half of it has since been done, for a different reason. `voxelwise_threshold_value` and
 `cluster_forming_threshold_value` were one fact under two names — the height threshold, called after

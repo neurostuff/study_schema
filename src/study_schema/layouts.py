@@ -12,7 +12,7 @@ The corpus, which ingestion writes and pondie and the neurostore ingester read::
 
 An extraction run, which pondie writes and the ingester reads::
 
-    <run>/records/<study_id>.extraction.json           extraction Study
+    <run>/records/<study_id>.extraction.json           record Study
     <run>/revisions/<study_id>.coordinate_parse.json   CoordinateParse (a revision)
 
 pondie never writes a revision into the corpus: a reader does not write its inputs, so the
@@ -45,7 +45,7 @@ if not hasattr(pyarty.codecs, "is_pydantic_model"):
 
 from study_schema.keys import key_for
 from study_schema.models import paper_parse
-from study_schema.models.extraction import Study as ExtractionRecord
+from study_schema.models.record import Study as ExtractionRecord
 from study_schema.models.paper_parse import CoordinateParse, ParsedPaper
 
 __all__ = [

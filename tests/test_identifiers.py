@@ -4,9 +4,9 @@ paper has."""
 import pytest
 from pydantic import ValidationError
 
-from conftest import EXAMPLES, STUDY, load
+from conftest import EXAMPLES, STUDY, load, minimal_record
 from study_schema import jsonschema
-from study_schema.models import paper_parse, storage
+from study_schema.models import paper_parse, record
 
 IDENTIFIERS = EXAMPLES / "identifiers"
 VALID = [
@@ -82,9 +82,9 @@ def test_a_preprint_server_outside_the_vocabulary_is_kept_as_written():
     assert parsed.preprint_dois[0].server == "10.31237"
 
 
-def test_header_and_storage_share_one_publication_status_vocabulary():
+def test_header_and_record_share_one_publication_status_vocabulary():
     assert {v.value for v in paper_parse.PublicationStatus} == {
-        v.value for v in storage.PublicationStatus
+        v.value for v in record.PublicationStatus
     } == {"published", "preprint"}
 
 
@@ -94,26 +94,26 @@ def _study_with(identifiers: dict) -> dict:
         "publication_types": ["Preprint"],
         "license": {"license_id": "all_rights_reserved", "determination": "assumed"},
     }
-    return {"id": "x7Ex4mpleA01", "bibliography": bibliography, "identifiers": identifiers}
+    return minimal_record(bibliography=bibliography, identifiers=identifiers)
 
 
 @pytest.mark.parametrize("status", ["published", "preprint"])
-def test_storage_study_carries_the_publication_status(status):
+def test_the_record_carries_the_publication_status(status):
     validator = pytest.importorskip("jsonschema", reason="optional: JSON Schema validation")
     study = _study_with({"publication_status": status})
 
-    assert storage.Study.model_validate(study).identifiers.publication_status == status
-    validator.validate(study, jsonschema.load("storage-study"))
+    assert record.Study.model_validate(study).identifiers.publication_status == status
+    validator.validate(study, jsonschema.load("study-record"))
 
 
-def test_storage_refuses_an_unknown_publication_status():
+def test_the_record_refuses_an_unknown_publication_status():
     validator = pytest.importorskip("jsonschema", reason="optional: JSON Schema validation")
     study = _study_with({"publication_status": "in_press"})
 
     with pytest.raises(ValidationError, match="publication_status"):
-        storage.Study.model_validate(study)
+        record.Study.model_validate(study)
     with pytest.raises(validator.ValidationError):
-        validator.validate(study, jsonschema.load("storage-study"))
+        validator.validate(study, jsonschema.load("study-record"))
 
 
 def test_the_upload_pointer_is_the_headers_not_an_identifier(example_paths):
@@ -126,14 +126,14 @@ def test_the_upload_pointer_is_the_headers_not_an_identifier(example_paths):
 
 @pytest.mark.parametrize("year, valid", [(1600, True), (2026, True), (1599, False)])
 def test_a_publication_year_before_1600_is_refused(year, valid, example_paths):
-    # The parse and the storage Study share the bounds: one Bibliography.
+    # The parse and the record share the bounds: one Bibliography.
     validator = pytest.importorskip("jsonschema", reason="optional: JSON Schema validation")
     paper = load(example_paths["parsed_paper"])
     paper["bibliography"]["publication_year"] = year
-    study = {"id": "x7Ex4mpleA01", "bibliography": paper["bibliography"]}
+    study = minimal_record(bibliography=paper["bibliography"])
     for model, document, schema in (
         (paper_parse.ParsedPaper, paper, "parsed-paper"),
-        (storage.Study, study, "storage-study"),
+        (record.Study, study, "study-record"),
     ):
         if valid:
             model.model_validate(document)
@@ -151,12 +151,12 @@ def test_an_unlisted_publication_type_is_kept_verbatim(example_paths):
     types = ["Journal Article", "Research Support, N.I.H., Extramural"]
     paper = load(example_paths["parsed_paper"])
     paper["bibliography"]["publication_types"] = types
-    study = {"id": "x7Ex4mpleA01", "bibliography": paper["bibliography"]}
+    study = minimal_record(bibliography=paper["bibliography"])
 
     assert paper_parse.ParsedPaper.model_validate(paper).bibliography.publication_types == types
-    assert storage.Study.model_validate(study).bibliography.publication_types == types
+    assert record.Study.model_validate(study).bibliography.publication_types == types
     validator.validate(paper, jsonschema.load("parsed-paper"))
-    validator.validate(study, jsonschema.load("storage-study"))
+    validator.validate(study, jsonschema.load("study-record"))
 
 
 def test_an_elife_paper_keeps_its_other_versions_beside_the_version_of_record():

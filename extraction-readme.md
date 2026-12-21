@@ -67,40 +67,37 @@ an extracted paper are still recorded, through an `add` verdict.
 
 ## 2. Conventions the schema cannot state
 
-### A multivalued extracted fact is one wrapper holding a list
+### A multivalued extracted fact takes one evidence entry for the whole list
 
-This is the convention most easily got wrong. A multivalued *source-derived* field is a single
-`ExtractedValue` whose `value` is a list — **not** a list of `ExtractedValue`s:
+This is the convention most easily got wrong. A multivalued *source-derived* field holds its
+list bare, and its one evidence entry covers all of it -- **not** one entry per item:
 
 ```json
-"authors": {"extraction_status": "extracted",
-            "value": ["Novakova, Lubomira", "Gajdos, Martin"],
-            "evidence": {"status": "present", "sets": [...]}}
+"groups": [{"local_id": "g1", "inclusion_criteria": ["right-handed", "aged 18-35"], ...}],
+"evidence": [{"path": "groups[0].inclusion_criteria", "extraction_status": "extracted",
+              "value_source": "reported", "sets": [...]}]
 ```
 
-One evidence record covers the whole list, because the list usually comes from one sentence.
-The schema says so rather than leaving it to convention: a multivalued scalar projects to an
-`Extracted<T>List` wrapper whose `value` is the list, so `multivalued` sits inside the
-wrapper and a list of wrappers is not expressible. `Group.inclusion_criteria`,
-`Preprocessing.steps`, `Preprocessing.smoothing_fwhm_mm`, `MRI.echo_time_seconds`, and
-`Group.exclusion_criteria` all work this way, as does an enum list such as
-`Task.response_modality` (`ExtractedResponseModalityList`) and `Task.stimulus_modality` (`ExtractedStimulusModalityList`).
-`ModelTerm.levels` no longer does: its entries carry their own entity references, so it is a
-nested `FactorLevel` list rather than one wrapper over a list of labels. Cross-reference lists
-are the exception: `Analysis.acquisitions`, `Analysis.tasks`, and every other local-ID list
-ranges on the target class without `inlined`, and serializes as a list of that class's
-`local_id`s, because a local ID is not a source-derived value and carries no evidence.
+One evidence entry covers the whole list, because the list usually comes from one sentence.
+The schema says so rather than leaving it to convention: a path carries no index on its
+last segment, so `groups[0].inclusion_criteria[1]` is not a path. `Preprocessing.steps`,
+`Preprocessing.smoothing_fwhm_mm`, `MRI.echo_time_seconds`, `Group.exclusion_criteria`,
+`Task.response_modality` and `Task.stimulus_modality` all work this way. A normalizer that
+reads the items separately says which with `Normalization.item`. `ModelTerm.levels` is not
+such a list: its entries carry their own entity references, so it is a nested `FactorLevel`
+list, and evidence for a level's slots is addressed through it
+(`model_estimations[0].terms[0].levels[1].conditions`). Cross-reference lists --
+`Analysis.acquisitions`, `Analysis.tasks`, and every other local-ID list -- serialize as a
+list of the target's `local_id`s.
 
-### Extraction has the same vocabularies storage does
+### The record's vocabularies are the ones it stores
 
-It used to have none: every normalized field was an `ExtractedString` and the map's synonym
-tables were the only route to a permissible value. The projection now carries the enums
-themselves, and each field keeps storage's own range.
+There is one record, so there is no second set of vocabularies to keep in step with it.
+Each field's range is exactly what the schema declares: closed or open.
 
 **A closed field takes a permissible value and nothing else.** `Acquisition.modality`,
-`Cell.direction`, `ModelTerm.type` and six others are bare enums in storage, so they are
-bare here. Storage would reject any other answer, so there is nothing to gain by writing
-one down.
+`Cell.direction`, `ModelTerm.type` and six others are bare enums. The record would reject
+any other answer, so there is nothing to gain by writing one down.
 
 **An open field is `any_of: [<Enum>, string]`, and the escape hatch is not a formality.**
 Use the permissible value when one fits. When none does, write what the paper says rather
@@ -108,8 +105,8 @@ than forcing the nearest match — those free-text answers accumulating are the 
 whether the vocabulary is short a value. Twenty-six fields are open, including
 `Analysis.spatial_scope`, `Measure.family`, `Task.stimulus_modality`, and `Task.response_modality`.
 
-Which a field is, is storage's decision and not one extraction may revisit;
-`pondie.schema.checks.extraction_to_storage_map` fails if the projection opens or closes a vocabulary.
+Opening a closed vocabulary, or closing an open one, is a schema change, made in the
+field's own definition.
 
 ### Missingness has one encoding, and it is `not_reported`
 
@@ -138,8 +135,8 @@ says nothing. The other three are claims about the source and a reviewer can che
 again. A silence you did not verify is otherwise invisible — it reads exactly like a diligent
 one.
 
-Nothing is lost by that. A `not_reported` wrapper is still *present*, so everything the
-slot's presence asserts survives: that a test was run comes from the Analysis existing at
+Nothing is lost by that. A `not_reported` slot still has its evidence entry, so everything
+that entry asserts survives: that a test was run comes from the Analysis existing at
 all, and that a table holds no tested effect comes from `non_analysis_content` being filled.
 `Modality` is no exception either — `acquisition_type` is a designator the extractor writes,
 not a value computed from the modality.
@@ -153,50 +150,56 @@ This rule does **not** change a value that names something the source reported:
 
 ### Evidence invariants
 
-Enforced by `pondie.extraction.record.validate`:
+Each examined slot has one entry in the record's root `evidence` list, keyed by its `path`
+(see [the README](README.md#one-record-with-evidence-beside-it) for the path grammar). The
+schema enforces an entry's shape; pondie's validator enforces the rest:
 
-- `extraction_status: not_reported` ⇒ omit `value`, and `evidence.status` must be
-  `not_applicable`. A field recorded this way therefore carries **no span**: there is no
-  way to cite the sentence that shows the answer was looked for and is not on the page.
-- `unreported_reason` appears only on a `not_reported` field. On an extracted one there is
-  no blank to explain. Its absence is the ordinary case and claims nothing beyond the status:
-  the attribute was examined and the source carries no value.
-- `evidence.status: present` ⇒ at least one `EvidenceSet`, each with at least one span.
+- `extraction_status: not_reported` ⇒ the slot is absent from the record, and the entry has
+  no `sets`. A field recorded this way therefore carries **no span**: there is no way to
+  cite the sentence that shows the answer was looked for and is not on the page.
+- `extraction_status: extracted` ⇒ the slot holds a value.
+- `unreported_reason` appears only on a `not_reported` entry, and `value_source` only on an
+  `extracted` one. Absence of a reason is the ordinary case and claims nothing beyond the
+  status: the attribute was examined and the source carries no value.
+- An entry's `sets` are independently sufficient, each with at least one span; the schema
+  refuses a set without spans. An `extracted` entry with no `sets` was extracted with no
+  span found, and `unlocated_quotes` counts the quotes offered for it that no locator could
+  place. The old wrapper's `evidence.status` is not recorded: it is that same distinction.
 - Every span satisfies `text == source[start_char:end_char]` against the normalized source
   text, half-open interval.
+- Every `path` names a real slot. The schema checks a path's spelling; the repository's
+  tests resolve every path in the examples through SchemaView, and pondie's validator does
+  the same for every record.
 - Records are immutable. Do not hand-correct one; produce a new extraction version or a
   separate correction record. The one pass that writes after extraction is normalization,
-  and it writes only `normalized` (below): it never changes a value, its status or its
-  evidence.
+  and it writes only `normalized` (below): it never changes a value or its evidence.
 
 ### Normalizations sit beside the value
 
 A record is filled in three passes: values, then the evidence for them, then what the values
-mean in a shared vocabulary. The third pass writes `normalized` on the `ExtractedValue` it
-read, a list of `Normalization` entries, and leaves `value` as the source's wording, so the
-comparable value and the words it came from can be checked against each other:
+mean in a shared vocabulary. The third pass appends to the record's root `normalized` list,
+one `Normalization` per reading, keyed by the slot's `path`, and leaves the slot holding the
+source's wording, so the comparable value and the words it came from can be checked against
+each other:
 
 ```json
-"medical_condition": {"extraction_status": "extracted",
-                      "value": ["Probable Alzheimer's disease"],
-                      "evidence": {"status": "present", "sets": [...]},
-                      "normalized": [
-                        {"vocabulary": "MONDO", "status": "mapped", "item": 0,
-                         "value": "MONDO:0004975", "label": "Alzheimer disease",
-                         "method": "lexical", "confidence": 1.0,
-                         "mapping_tool": "pondie.normalization.medical_condition 16a42d8"}]}
+"groups": [{"local_id": "g1", "medical_condition": ["Probable Alzheimer's disease"], ...}],
+"normalized": [
+  {"path": "groups[0].medical_condition", "vocabulary": "MONDO", "status": "mapped", "item": 0,
+   "value": "MONDO:0004975", "label": "Alzheimer disease", "method": "lexical",
+   "confidence": 1.0, "mapping_tool": "pondie.normalization.medical_condition 16a42d8"}]
 ```
 
-- One entry per vocabulary, list item (`item`) and head (`head`, for one diagnosis in a
-  comorbidity list): a field can carry MONDO and ONVOC readings side by side.
-- `normalized` unset means no normalizer ran on the slot. An entry with `status: unmapped`
+- One entry per path, vocabulary, list item (`item`) and head (`head`, for one diagnosis in
+  a comorbidity list): a field can carry MONDO and ONVOC readings side by side.
+- No entry for a path means no normalizer ran on the slot. An entry with `status: unmapped`
   means one ran and could not place the value; `absent`, that the value states an absence.
 - A normalization of a whole entity -- a task placed on a canonical paradigm -- is recorded on
   the entity's `name`, with `also_read` naming the other slots it used.
 - A normalizer's rerun replaces the entries carrying its `mapping_tool` name and leaves the
-  rest. Storage has no wrapper, so the storage columns that carry a normalized value
-  (`Group.age_unit_normalized`, `CategoryDistribution.category_normalized`) are filled from
-  these entries by the mapper.
+  rest. The derived columns that carry a normalized value (`Group.age_unit_normalized`,
+  `CategoryDistribution.category_normalized`) are deterministic slots filled from these
+  entries.
 
 ### The method payload names itself
 
@@ -214,8 +217,10 @@ naming it is the whole payload.
 The extraction schema used to carry eight sibling slots here and five on `Acquisition`, with
 "all eight empty" standing in for mass-univariate. Naming the type is one field instead of
 eight and cannot be silently ambiguous, but it does ask the extractor to make a choice it
-previously made by omission. If that turns out to extract worse, it is candidate 2 in
-[extraction-deviations.yaml](src/study_schema/linkml/extraction-deviations.yaml).
+previously made by omission. If that turns out to extract worse, the sibling-slot shape is
+the one to re-test: it is recorded, with five other shapes the hand-written schema used to
+have, in the trailing comment of `extraction-deviations.yaml` in this repository's history
+before v0.3.0.
 
 ### A task's name is split into its paradigm and the ways it varies
 
@@ -302,9 +307,9 @@ recorded verbatim and a 23-entry synonym table in the map did the translating.
 
 Extraction used to spread direction across five per-axis slots, one each for group, condition,
 timepoint, arm and factor, because comparative wording is per axis and that is what an
-extractor can point at. Storage always had the one slot, and now so does extraction. It is
-candidate 3 in [extraction-deviations.yaml](src/study_schema/linkml/extraction-deviations.yaml) — the biggest of the
-six, and the one most worth measuring, since the collapse asks the extractor to resolve an
+extractor can point at. The record has the one slot. The per-axis shape is the biggest of the
+six the hand-written schema used to have (recorded in `extraction-deviations.yaml` in this
+repository's history before v0.3.0), and the one most worth measuring, since the collapse asks the extractor to resolve an
 entity to the model term whose level names it *and* to pick a direction in the same step.
 
 For an ordered contrast, mark the extremes and leave intermediate terms undirected, keeping the
@@ -312,7 +317,7 @@ ordering in `Analysis.definition` — the middle rank is not recoverable from th
 
 **A level with no side is three different facts, and "included" names all three.** The
 vocabulary separates them, and choosing between them is now the extractor's call rather than
-something the mapper resolves from wording:
+something resolved from wording after the fact:
 
 | the source says | record | why |
 |---|---|---|
@@ -390,7 +395,7 @@ have to be checked in code:
    the right chain — see *Stages* below for why that is a chain rather than one record.
 3. **A cell's `level` must agree with its term's `type`.** Required for a categorical term, and
    matching one of that term's declared `FactorLevel.level`s — the join is on the string, so
-   compare under the same normalization the mapper applies to `FactorLevel`, and a level naming
+   compare under the same normalization ingestion applies to `FactorLevel`, and a level naming
    nothing on the model is a structural error rather than a new level to create. Absent for a
    continuous term: a level of a slope is not a thing, and a continuous term carrying the effect
    makes it a `parametric_modulation` or a `cross_subject_regression` by step 1 of the derivation
@@ -461,8 +466,8 @@ coefficient against zero, and zero is what the implicit baseline is. The sign st
 or deactivation, which the alternative — recording no cells at all — would throw away, while also
 dropping the tested condition into the derived adjustment set.
 
-This is why there is **no `Effect.baseline`**. Extraction still records the paper's baseline
-wording, and the mapper routes each kind of reference to where storage already keeps it:
+This is why there is **no `Effect.baseline`**. The extractor routes each kind of reference the
+paper's baseline wording makes to where the record already keeps it:
 
 | the paper says | where it goes |
 |---|---|
@@ -574,7 +579,7 @@ One factorial model therefore yields:
 | omnibus F of the interaction | A×B celled, unsigned | `omnibus` | A, B |
 | moderation, A continuous | A×B celled, **signed** | `interaction` | — |
 
-Compute it; do not store it. Three consequences for a mapper.
+Compute it; do not store it. Three consequences for a reader of the record.
 
 A `term_use` recorded as a covariate produces no cell, and that is all it does to the contrast. But
 the term must appear somewhere in the chain, because a covariate missing from every stage's term
@@ -661,61 +666,45 @@ pair of cells on an occasion factor — so a longitudinal within-person term sho
 
 ---
 
-## 4. Mapper responsibilities
+## 4. What ingestion fills in
 
-The mapper mostly copies. The extraction schema is generated from the storage schema, so a
-storage field is filled from the extraction field of the same name on the same class, with
-`.value` unwrapped and `.evidence` kept in the audit log. What it does beyond that is two
-uniform moves — unwrap, and resolve `local_id` to a minted `id` — and the short list below.
-Extraction carries storage's own vocabularies, so no normalization step is needed. The value that
-arrives is already one storage accepts.
+There is one record, so ingestion does not translate it. It fills the slots marked
+`in_subset: [deterministic]` -- every one optional, so the record is valid before and after --
+and resolves `local_id`s against the store's own ids, which stay outside the schema. The
+deterministic slots and how each is filled:
 
-Facts the storage schema needs that no extraction field supplies. These are exactly the
-storage fields marked `in_subset: [deterministic]`, and `pondie.schema.checks.extraction_to_storage_map`
-asserts that correspondence in both directions, so this table cannot quietly fall behind:
-
-| Storage field | How the mapper fills it |
+| Field | How ingestion fills it |
 |---|---|
-| `Study.bibliography`, `Study.identifiers` | `copy` — the parsed paper's `Bibliography` and header identifiers, held whole: bibliographic facts the metadata lookup states, which is not something a model should be asked to read off the page |
-| `Analysis.id`, and every other `id` | `generate` — must be a deterministic function of the source location, so re-extraction reproduces it and externally stored evidence still joins. Recipe: study, table or figure identifier, analysis label slug or index. The extraction record's `local_id` goes in the audit log and every reference to it resolves through the same table |
-| `Analysis.statistical_maps` | `api_lookup` — the maps NeuroVault holds for the study. A paper that shares maps says so in a data-availability sentence, and the sentence is not the map |
-| `Table.source_path` | `generate` — the repository path of the raw table file |
-| `Table.coordinate_space` | `derive` from the table parse, per table. The same parse also fills `Analysis.coordinate_space` where every table behind an analysis agrees; the Analysis wins if the two ever differ |
-| `ConnectivityEdge.directionality` | `derive` from the containing analysis's `connectivity_method`, through the `value_map` in the map file. Unset for a method written as free text |
-| `Table.coordinate_count` | `derive` — count the coordinate rows in the normalized table; zero when there are none |
+| `Study.bibliography`, `Study.identifiers` | copied whole from the parsed paper's `Bibliography` and header identifiers: bibliographic facts the metadata lookup states, which is not something a model should be asked to read off the page |
+| every entity's `stable_id` | minted by the store the first time it sees the entity, and kept across re-runs so a later extraction matches the same one |
+| `Analysis.statistical_maps` | looked up: the maps NeuroVault holds for the study. A paper that shares maps says so in a data-availability sentence, and the sentence is not the map |
+| `Table.source_path` | the repository path of the raw table file |
+| `Table.coordinate_space` | derived from the table parse, per table. The same parse also fills `Analysis.coordinate_space` where every table behind an analysis agrees; the Analysis wins if the two ever differ |
+| `ConnectivityEdge.directionality` | derived from the containing analysis's `connectivity_method`, by the table in the slot's description. Unset for a method written as free text |
+| `Table.coordinate_count` | the coordinate rows in the normalized table; zero when there are none |
+| `Group.age_unit_normalized`, `CategoryDistribution.category_normalized` | the value of the matching `normalized` entry |
+| `Group.is_healthy`, `Group.other_characteristics`, `Analysis.mirror_of`, `Study.outcome_summary` | derived from other slots of the record, as each slot's description says |
 
-Three things worth stating that are *not* mapper work any more:
+Three things worth stating that are not ingestion's work:
 
 - `Effect.kind` — *there is no such field*. The kind is read off the cells at query time (see §3).
-- **Normalizing a vocabulary.** Extraction emits the permissible value itself, or the
-  paper's wording on a field storage leaves open. The 16 tables that used to do this held
-  316 synonyms and are gone; the five under `free_text_normalizations` remain, for fields
-  storage keeps as `range: string` and so has no vocabulary to project.
+- **Normalizing a vocabulary.** The extractor emits the permissible value itself, or the
+  paper's wording on a field the schema leaves open. Placing that wording on a vocabulary is
+  a normalizer's job, recorded in `normalized`; nothing rewrites the value.
 - `Effect.cells`, `Analysis.details`, `Acquisition.acquisition_type`, `StudyDesign.arms` — the
-  extractor supplies all of these directly now. They used to be assembled by the mapper from a
-  differently-shaped extraction record, and that assembly was the only place the two schemas
+  extractor supplies all of these directly. They used to be assembled from a
+  differently-shaped extraction record, and that assembly was the only place two schemas
   disagreed about the domain.
 
-### Every extraction field has a storage field
+### One shape, so nothing has to land anywhere
 
-There used to be a section here about the ones that did not. The two schemas were
-deliberately different shapes: extraction kept the paper's language -- five entity axes,
-comparative roles, a baseline field -- and storage kept the collapsed form, so a set of
-extraction fields had nowhere to land and a section of the map called `absorbed_sources`
-recorded where each one went instead.
+The extraction schema used to be a projection of storage -- the same classes with every value
+wrapped -- and before that a different shape again, whose fields a map recorded the
+destinations of. Both are gone: the extractor writes the record's own classes, and evidence
+sits beside them. A shape that reads more naturally to an extractor would now be a change to
+the record itself, made where the slot is defined.
 
-That is gone. The extraction schema is generated from the storage schema by
-`pondie.schema.generate`, so an extraction field with no storage counterpart is now
-impossible by construction rather than merely documented, and
-`pondie.schema.checks.extraction_to_storage_map` asserts the correspondence in both directions.
-
-The shapes that used to need absorbing are listed as candidates at the end of
-[extraction-deviations.yaml](src/study_schema/linkml/extraction-deviations.yaml). They were not obviously wrong --
-they were chosen because they read more naturally to an extractor -- and the point of
-starting from the projection is to find out which of them actually earn their cost. Adding
-one back is an entry in that file plus a matching entry in the map.
-
-Three routing rules survive the change, because an extractor's wording still decides them:
+Three routing rules survive, because an extractor's wording still decides them:
 
 - **A stated baseline has no field of its own.** A named baseline condition is a `negative` cell
   on that condition's level; an implicit baseline or zero is *nothing*, since a lone signed cell
@@ -723,9 +712,9 @@ Three routing rules survive the change, because an extractor's wording still dec
   the condition is named in prose but no model term carries it, there is no cell to make —
   report it, do not invent the term.
 - **A weighted-out level and an unsigned level are different facts.** A level the contrast
-  weighted out gets no cell, because storage records a zero weight by having none; a level that
-  was compared still gets a cell — `undirected` where the test was an F, and a `not_reported`
-  direction where a signed contrast's direction went unprinted.
+  weighted out gets no cell, because the record states a zero weight by having none; a level
+  that was compared still gets a cell — `undirected` where the test was an F, and a
+  `not_reported` direction where a signed contrast's direction went unprinted.
 - **"Moderator" is not a direction.** It has no destination. A moderated effect is the moderator
   and the moderated effect both as terms of interest, plus a product `ModelTerm` naming them in
   `interaction_with`. A cell whose direction says "moderator" is flagged for review, since it
@@ -751,19 +740,18 @@ The rule is a precedence, and both fields may hold a value:
 Populating both is normal rather than an error, which is why nothing checks it. The cost is that
 `Analysis.coordinate_space` is a field with two fillers while the provenance subsets are exclusive
 by design: it stays `model_extracted`, because the model is the only filler that can read a page,
-and a value the builder derived carries `evidence.status: not_found` — there being no quote for a
-value read off a table parse.
+and a value the builder derived has an `extracted` evidence entry with no `sets` — there being no
+quote for a value read off a table parse.
 
 Expect the same shape wherever an artifact is a best-effort source rather than a guaranteed
 one. `StatisticalMap` is the open case: its fields are marked `deterministic` because they come
-from a repository, but "no repository link exists" is its own kind of unavailable, and the
-extraction schema still asks for them.
+from a repository, but "no repository link exists" is its own kind of unavailable.
 
 ### A derivation can read the record rather than the world
 
-`ConnectivityEdge.directionality` is `deterministic` without any outside source: the mapper looks
-it up from the containing analysis's `connectivity_method` through `value_map` in
-[extraction-to-storage.map.yaml](src/study_schema/linkml/extraction-to-storage.map.yaml). Only DCM and Granger causality
+`ConnectivityEdge.directionality` is `deterministic` without any outside source: ingestion looks
+it up from the containing analysis's `connectivity_method`, by the table in the slot's
+description. Only DCM and Granger causality
 support a claim about which region influences which, and no wording of the paper changes that, so
 the field is not one to ask a reader for. It is left unset where the method is written as free text,
 since there is nothing to look up — the one case where an edge's directionality is genuinely unknown

@@ -27,8 +27,8 @@ BUILD = ROOT / "build" / "docs"
 BLOB = "https://github.com/neurostuff/study_schema/blob/main/"
 TREE = "https://github.com/neurostuff/study_schema/tree/main/"
 
-#: Top-level schemas; the evidence schema is imported by extraction and documented with it.
-SCHEMAS = (linkml.STORAGE, linkml.EXTRACTION, linkml.PAPER_PARSE)
+#: Top-level schemas; the evidence sidecar is imported by the record and documented with it.
+SCHEMAS = (linkml.RECORD, linkml.PAPER_PARSE)
 
 GUIDES = (
     "schema-tutorial.md",

@@ -4,7 +4,11 @@ on:
   push:
   pull_request:
 
+permissions:
+  contents: read
+
 jobs:
+  # The schema checks itself: this package alone, no consumer repository installed.
   package:
     runs-on: ubuntu-latest
     strategy:
@@ -16,9 +20,41 @@ jobs:
         with:
           python-version: ${{ matrix.python }}
       - name: Install
-        run: pip install ".[test,generate,layouts,parquet]" jsonschema
+        run: pip install ".[test,generate,layouts]" jsonschema
+      - name: LinkML is well-formed (errors fail; warnings are listed)
+        run: linkml-lint -c .linkmllint.yaml --ignore-warnings src/study_schema/linkml/
       - name: Generated models and JSON Schemas match the YAML
         run: python tools/generate_models.py --check
+      - name: Examples pass, and invalid examples fail, under linkml-validate and jsonschema
+        run: python tools/validate_examples.py
       - name: Tests
         # -rs lists skips: the layout tests skip until pyarty main reads pydantic models.
         run: pytest -rs
+
+  # An early warning, not a gate: pondie@main's schema-facing tests against this commit.
+  # It fails until pondie is ported to the record this commit describes, and a schema PR
+  # never waits on another repository's head.
+  downstream:
+    runs-on: ubuntu-latest
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: study_schema
+      - uses: actions/checkout@v4
+        with:
+          repository: neurostuff/pondie
+          ref: main
+          path: pondie
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install pondie, then this commit's study-schema over its pin
+        run: |
+          pip install -e "./pondie[dev]"
+          pip install --no-deps --force-reinstall ./study_schema
+      - name: pondie's schema-facing tests
+        working-directory: pondie
+        env:
+          PONDIE_SCHEMA_DIR: ${{ github.workspace }}/study_schema
+        run: python -m pytest -q tests/test_schema_reader.py tests/test_reply_schema.py tests/test_evidence_provenance.py
