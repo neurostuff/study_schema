@@ -1,0 +1,9 @@
+# linkml-lint configuration. CI fails on errors; warnings are reported, not enforced.
+extends: recommended
+rules:
+  # Many self-explanatory slots carry no description; a description is advised, not required.
+  recommended:
+    level: warning
+  # `AnalysisGroup.n` and PubMed's spelled-out publication types are deliberate names.
+  standard_naming:
+    level: warning

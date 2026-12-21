@@ -25,13 +25,15 @@ def test_references_are_sorted_by_class_and_slot(monkeypatch):
     ]
 
 
-@pytest.mark.parametrize("name", ["extraction-record", "parsed-paper", "coordinate-parse"])
+@pytest.mark.parametrize("name", ["parsed-paper", "coordinate-parse"])
 def test_references_match_pinned_rows(name):
     assert set(js.references(name)) == PINNED_REFERENCES[name]
 
 
-def test_storage_study_references_are_the_extraction_rows_plus_one():
-    rows = set(js.references("storage-study"))
+def test_study_record_references_are_neurostores_rows_plus_the_derived_table():
+    # CoordinateSet.table is deterministic: the old extraction projection dropped it, so
+    # neurostore's manifest, taken from that projection, does not list it.
+    rows = set(js.references("study-record"))
     assert NEUROSTORE_REFERENCES <= rows
     assert rows - NEUROSTORE_REFERENCES == {COORDINATE_SET_TABLE}
 
@@ -104,7 +106,6 @@ NEUROSTORE_REFERENCES = {
 CITATION_REFERENCES = {("Citation", "references", "Reference", True)}
 
 PINNED_REFERENCES = {
-    "extraction-record": NEUROSTORE_REFERENCES,
     "parsed-paper": CITATION_REFERENCES,
     "coordinate-parse": CITATION_REFERENCES,
 }

@@ -4,10 +4,9 @@ title: Neuroimaging Paper Parse Schema
 description: >-
   The two artifacts the ingestion workflow hands downstream before any language model has
   read the paper for its study design: the parsed paper (ParsedPaper) and the coordinate
-  parse (CoordinateParse). The extraction record (neuroimaging-study-extraction) and the
-  storage record (neuroimaging-study-storage) both point back into these artifacts --
-  evidence spans into the parsed paper's text, analyses into the coordinate parse's keys --
-  so the three schemas live in one repository and are versioned together.
+  parse (CoordinateParse). The study record (neuroimaging-study) points back into these
+  artifacts -- evidence spans into the parsed paper's text, analyses into the coordinate
+  parse's keys -- so the schemas live in one repository and are versioned together.
 
   A ParsedPaper is what a paper is once it has been downloaded and parsed: one text that
   every later character offset addresses, its tables row by row, and the bibliographic

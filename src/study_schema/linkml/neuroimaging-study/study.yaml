@@ -1,0 +1,283 @@
+id: https://neurostuff.org/schemas/neuroimaging-study/study
+name: neuroimaging-study-study
+title: Neuroimaging Study Study Module
+prefixes:
+  linkml: https://w3id.org/linkml/
+  neurostudy: https://neurostuff.org/schemas/neuroimaging-study/
+imports:
+  - linkml:types
+  - ../evidence
+  - subsets
+  - design
+  - group
+  - task
+  - assessment
+  - region
+  - acquisition
+  - analysis
+  - bibliography
+default_prefix: neurostudy
+default_range: string
+
+classes:
+
+  Study:
+    tree_root: true
+    mixins:
+      - ExtractedRecord
+    description: >-
+      The publication-level record that contains the groups,
+      tasks, design, acquisitions, preprocessing pipelines, model estimations,
+      analyses, and reported result tables belonging to one
+      study. Conditions belong to the task they are part of, not to the study.
+
+      The definition lists -- groups, tasks, assessments, regions, devices, acquisitions,
+      preprocessings, model_estimations, inference_settings and measures -- are required:
+      an empty list says the paper defines none, and an omitted one is a record the
+      extractor did not finish.
+    slots:
+      - stable_id
+    attributes:
+      local_id:
+        range: string
+        identifier: true
+        required: true
+        description: Stable identifier for the study record, such as a DOI-based or repository-local 
+          identifier.
+      bibliography:
+        in_subset: [deterministic]
+        range: Bibliography
+        inlined: true
+        description: >-
+          The paper's bibliographic facts, the parsed paper's `Bibliography` unchanged:
+          title, authors, journal, year, abstract, PubMed types, the paper's licence.
+      identifiers:
+        in_subset: [deterministic]
+        range: ArticleIdentifiers
+        inlined: true
+        description: >-
+          Every identifier known for the paper, the parsed paper's header identifiers
+          unchanged.
+      description:
+        in_subset: [model_extracted]
+        range: string
+        description: Brief free-text summary of the study aims and scope.
+      hypothesis:
+        in_subset: [model_extracted]
+        range: string
+        multivalued: true
+        description: >-
+          The study's own statement of what it expected to find, quoted from the paper --
+          usually the closing paragraph of the Introduction, in the form "we hypothesized
+          that" or "we predicted that". Verbatim but for citation markers, one entry per
+          prediction, so a study stating several gets several.
+
+          A prediction, not a purpose. "The aim of this study was to examine whether
+          connectivity differs between patients and controls" says what was tested and takes no
+          value here; "we expected connectivity to be lower in patients" says what was expected
+          and does. Recording an aim as a hypothesis asserts a direction the study never
+          committed to, which is precisely what a reader consults this field to check.
+
+          Absent when the paper states no prediction, which is common: never paraphrase an aim,
+          an abstract sentence, or a finding into one. Where the only statement is in the
+          Discussion -- "consistent with our hypothesis that connectivity would be lower" --
+          quote that clause, which is still the study's account of what it predicted rather
+          than `Analysis.interpretations`, the source's account of what it found.
+      design:
+        in_subset: [model_extracted]
+        range: StudyDesign
+        inlined: true
+        description: >-
+          The study's design outside its tasks: how participants were assigned, the arms they
+          were assigned to, and the occasions data were collected on. The narrative design
+          description is this record's own `description`.
+      groups:
+        in_subset: [model_extracted]
+        range: Group
+        multivalued: true
+        inlined_as_list: true
+        required: true
+        description: Participant or demographic groups.
+      tasks:
+        in_subset: [model_extracted]
+        range: Task
+        multivalued: true
+        inlined_as_list: true
+        required: true
+        description: >-
+          Task, resting-state, stimulation, passive-viewing, or other meaningful
+          participant paradigms associated with study acquisitions. Each holds the
+          conditions it was made of.
+      assessments:
+        in_subset: [model_extracted]
+        range: Assessment
+        multivalued: true
+        inlined_as_list: true
+        required: true
+        description: Measures of participants that were taken independently of an acquisition.
+      regions:
+        in_subset: [model_extracted]
+        range: Region
+        multivalued: true
+        inlined_as_list: true
+        required: true
+        description: >-
+          Brain regions the study delimited and then used -- as connectivity seeds or targets,
+          as the search space an analysis was restricted to, as the levels of a factor
+          comparing regions, or as the signal a model term carries. Declared here once and
+          referenced by identifier wherever used.
+      devices:
+        in_subset: [model_extracted]
+        range: Device
+        multivalued: true
+        inlined_as_list: true
+        required: true
+        description: >-
+          The scanners, amplifiers, or recording systems the study collected data on.
+          Declared here once and referenced by identifier.
+      acquisitions:
+        in_subset: [model_extracted]
+        range: Acquisition
+        multivalued: true
+        inlined_as_list: true
+        required: true
+        description: Image or signal acquisition protocols used in the study.
+      preprocessings:
+        in_subset: [model_extracted]
+        range: Preprocessing
+        multivalued: true
+        inlined_as_list: true
+        required: true
+        description: Preprocessing pipelines applied before statistical analysis.
+      model_estimations:
+        in_subset: [model_extracted]
+        range: ModelEstimation
+        multivalued: true
+        inlined_as_list: true
+        required: true
+        description: Model estimation records used by one or more analyses.
+      inference_settings:
+        in_subset: [model_extracted]
+        range: InferenceSettings
+        multivalued: true
+        inlined_as_list: true
+        required: true
+        description: >-
+          Thresholding and correction schemes used by one or more analyses. Declared here
+          once and referenced by identifier.
+      measures:
+        in_subset: [model_extracted]
+        range: Measure
+        multivalued: true
+        inlined_as_list: true
+        required: true
+        description: >-
+          The scientific quantities the study measured, used by one or more analyses.
+          Declared here once and referenced by identifier.
+      analyses:
+        in_subset: [model_extracted]
+        range: Analysis
+        multivalued: true
+        inlined_as_list: true
+        description: >-
+          Distinct analyses or inferential tests reported by the study, including those that
+          found nothing (`Analysis.outcome: no_significant_effect`) and those reported without
+          coordinates. Whether an empty list means the paper reports none is
+          `result_reporting`'s to say, not the list's.
+      result_reporting:
+        in_subset: [model_extracted]
+        range: ResultReporting
+        description: >-
+          Whether the paper reports inferential analyses of its own. An empty `analyses` list
+          is otherwise ambiguous: a methods or data paper that tests nothing and a paper the
+          extractor read badly look the same. With this set, `no_analyses_reported` asserts
+          the emptiness, with the sentences that show it as evidence.
+
+          Says nothing about whether the analyses found anything; that is each
+          `Analysis.outcome`, summarised in `outcome_summary`.
+      outcome_summary:
+        in_subset: [deterministic]
+        range: OutcomeSummary
+        description: >-
+          What the study's analyses found, taken together: derived from `result_reporting`
+          and the `Analysis.outcome` of every result analysis, so a study whose every analysis is null can be found
+          and described as such rather than vanishing with its missing coordinates.
+      tables:
+        in_subset: [model_extracted]
+        range: Table
+        multivalued: true
+        inlined_as_list: true
+        description: Publication tables from which results or analysis metadata were extracted.
+      coordinate_sets:
+        in_subset: [model_extracted]
+        range: CoordinateSet
+        multivalued: true
+        inlined_as_list: true
+        description: >-
+          Every group of coordinates the paper reports, in its tables or its text, with what
+          each is for.
+      external_datasets:
+        in_subset: [model_extracted]
+        range: ExternalDataset
+        multivalued: true
+        inlined_as_list: true
+        description: Named external datasets used, cited, or made available by the study.
+
+  ExternalDataset:
+    description: A named external dataset, with an optional public location.
+    attributes:
+      name:
+        in_subset: [model_extracted]
+        range: string
+        description: Dataset name as reported by the study or its repository.
+      url:
+        in_subset: [model_extracted]
+        range: uri
+        description: Optional landing-page, repository, or direct-access URL for the dataset.
+
+enums:
+
+  ResultReporting:
+    in_subset: [model_extracted]
+    description: Whether a paper reports inferential analyses of its own.
+    permissible_values:
+      analyses_reported:
+        in_subset: [model_extracted]
+        description: >-
+          The paper reports at least one inferential test of its own. `analyses` lists them,
+          null and coordinate-free ones included.
+      no_analyses_reported:
+        in_subset: [model_extracted]
+        description: >-
+          The paper reports no inferential test of its own: a methods, protocol, data, or
+          purely descriptive paper, a review, a commentary. `analyses` is empty by assertion.
+      analyses_reported_elsewhere:
+        in_subset: [model_extracted]
+        description: >-
+          The paper's tests exist but are not in the text read: deferred to a companion
+          paper, or to a supplement that was not available. `analyses` lists only what the
+          text itself reports.
+
+  OutcomeSummary:
+    in_subset: [deterministic]
+    description: What a study's analyses found, taken together.
+    permissible_values:
+      some_significant_effects:
+        in_subset: [deterministic]
+        description: >-
+          At least one analysis has `outcome: significant_effect`.
+      only_null_effects:
+        in_subset: [deterministic]
+        description: >-
+          Every analysis has `outcome: no_significant_effect`. The study tested and found
+          nothing; it has no coordinates for that reason, not for want of extraction.
+      no_analyses:
+        in_subset: [deterministic]
+        description: >-
+          `result_reporting` is `no_analyses_reported` or `analyses_reported_elsewhere`, and
+          `analyses` is empty.
+      undetermined:
+        in_subset: [deterministic]
+        description: >-
+          No analysis reports a significant effect and at least one outcome was not reported,
+          or `result_reporting` was not reported.

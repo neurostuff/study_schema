@@ -1,0 +1,165 @@
+id: https://neurostuff.org/schemas/neuroimaging-study/region
+name: neuroimaging-study-region
+title: Neuroimaging Study Region Module
+prefixes:
+  linkml: https://w3id.org/linkml/
+  neurostudy: https://neurostuff.org/schemas/neuroimaging-study/
+imports:
+  - linkml:types
+  - ../evidence
+  - subsets
+default_prefix: neurostudy
+default_range: string
+
+classes:
+
+  Region:
+    description: >-
+      A brain region the study delimited and used: a connectivity seed or target, the search
+      space an analysis was restricted to, a level of a factor comparing regions, or the
+      signal a model term carries. Declared once and referenced from each, because the same
+      seed written separately in each place is three spellings nothing can join.
+    slots:
+      - stable_id
+    attributes:
+      local_id:
+        range: string
+        identifier: true
+        required: true
+        description: Stable identifier.
+      name:
+        in_subset: [model_extracted]
+        range: string
+        required: true
+        description: >-
+          The region as the source names it -- aSCC, left dlPFC parcel, salience network.
+          Its own words: normalization to an anatomical vocabulary happens downstream and
+          needs the original to map from.
+      definition_method:
+        in_subset: [model_extracted]
+        any_of:
+          - range: RegionDefinition
+          - range: string
+        recommended: true
+        description: >-
+          How the region was delimited, which is a statement about independence: one drawn
+          from the study's own prior contrast is not independent of an effect tested inside
+          it. Per region, since one analysis may use an atlas mask and a functional ROI at
+          once. Recommended: a source that does not say leaves it unset, with an evidence entry
+          stating `extraction_status: not_reported`. Open vocabulary: write the source's own
+          wording in the field when nothing here fits, because a closed range discards the
+          whole region rather than the one unrecognised word.
+
+          Two values are routinely confused and the difference is the entire point of the
+          field. `functional_localizer` means a *separate* acquisition or run whose only
+          purpose was to locate the region, independent of the effect later tested in it. A
+          region that is a peak, a cluster, or a component of one of *this paper's own*
+          analyses is `same_study_analysis` however functionally it was defined -- and that
+          value is what makes the circularity visible, which is why
+          `Analysis.defines_regions` exists to name the analysis it came from. Reaching for
+          `functional_localizer` because the region is functional, rather than because a
+          localizer was run, is the mistake to avoid.
+      region_type:
+        in_subset: [model_extracted]
+        any_of:
+          - range: RegionType
+          - range: string
+        description: >-
+          What kind of thing the region is, which `definition_method` does not settle: an
+          atlas parcel and an anatomical structure can both come from an atlas, and a network
+          is neither.
+      atlas:
+        in_subset: [model_extracted]
+        range: string
+        description: >-
+          The atlas, parcellation or template it came from, as named -- AAL, WFU_Pickatlas,
+          Schaefer 400 -- with version or parcel index when given. `definition_method: atlas`
+          records that one was used, not which, which is not enough to pool two studies.
+      description:
+        in_subset: [model_extracted]
+        range: string
+        description: >-
+          How the source defines the region, including any geometry it states: "8 mm spheres
+          centered at [0 36 -6]". Definitional coordinates have no structured slot and belong
+          here, where the evidence span makes them checkable; result coordinates reach the
+          record through the table parser instead.
+    # A gray- or white-matter mask is not a region an analysis restricts inference *to*; it
+    # is the tissue modelled. Typing one `anatomical` sorts it beside 256 real structures, and
+    # -- because `Analysis.regions` is what the ROI rules key on -- turns a standard
+    # GM-masked whole-brain VBM into an ROI analysis, which the screening criteria exclude.
+    # The mask belongs in `InferenceSettings.search_volume`, which already asks for it.
+    #
+    # Stated as a prohibition: the precondition matches the name, and the postcondition
+    # cannot then hold, so any Region named for a bare tissue class is reported.
+    rules:
+      - description: >-
+          A bare tissue class is not a region. Record the mask as
+          InferenceSettings.search_volume and leave the analysis whole-brain.
+        preconditions:
+          slot_conditions:
+            name:
+              pattern: '(?i)^\s*(bi|bi-)?(lateral\s+)?(whole\s+)?(gr[ae]y|white)[\s-]*matter\s*(mask|volume|density|concentration|images?|regions?)?\s*$'
+        postconditions:
+          slot_conditions:
+            name:
+              value_presence: ABSENT
+
+enums:
+
+  RegionDefinition:
+    in_subset: [model_extracted]
+    description: >-
+      How a region was delimited, which records independence: a region drawn from the study's
+      own prior contrast is not independent of an effect tested inside it. Open vocabulary:
+      write the source's own wording in the field when nothing here fits.
+    permissible_values:
+      atlas:
+        in_subset: [model_extracted]
+        description: An atlas or parcellation.
+      prior_literature:
+        in_subset: [model_extracted]
+        description: Coordinates or regions taken from previously published work.
+      anatomical_a_priori:
+        in_subset: [model_extracted]
+        description: Anatomically defined regions specified in advance.
+      functional_localizer:
+        in_subset: [model_extracted]
+        description: A separate localizer scan or run.
+      same_study_analysis:
+        in_subset: [model_extracted]
+        description: >-
+          Defined from another analysis in the same study, so not independent of an effect
+          reported inside it. That analysis names the region in `defines_regions`, which is
+          what makes the circularity checkable rather than asserted.
+
+  RegionType:
+    in_subset: [model_extracted]
+    description: >-
+      What kind of thing a region is. Open vocabulary: write the source's own wording in the
+      field when nothing here fits.
+    permissible_values:
+      anatomical:
+        in_subset: [model_extracted]
+        description: A named anatomical structure, such as the left amygdala.
+      atlas_parcel:
+        in_subset: [model_extracted]
+        description: One parcel of a parcellation, a unit of an atlas rather than a structure.
+      network:
+        in_subset: [model_extracted]
+        description: >-
+          A distributed network treated as one region, such as the salience network. Not a
+          structure, and not poolable with one.
+      coordinate_sphere:
+        in_subset: [model_extracted]
+        description: A sphere or box around a coordinate, whose geometry `description` records.
+      voxel:
+        in_subset: [model_extracted]
+        description: >-
+          A single voxel or coordinate taken as the region, with no surrounding volume -- a
+          peak voxel, a seed voxel. A sphere or box around the coordinate is
+          `coordinate_sphere`.
+      functional_cluster:
+        in_subset: [model_extracted]
+        description: >-
+          A cluster taken from a statistical map. Whether it was this study's is
+          `definition_method`, which is where the independence claim lives.

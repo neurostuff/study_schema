@@ -12,8 +12,8 @@ import yaml
 from study_schema import linkml
 
 ROOT = Path(__file__).resolve().parents[1]
-LINKML = linkml.EXTRACTION.parent.resolve()
-SCHEMAS = ("EXTRACTION", "STORAGE", "PAPER_PARSE")
+LINKML = linkml.RECORD.parent.resolve()
+SCHEMAS = ("RECORD", "EVIDENCE", "PAPER_PARSE")
 
 
 def _imports(path: Path) -> list[str]:
@@ -44,7 +44,7 @@ def test_imports_resolve_inside_the_packaged_tree(name):
             assert imported.is_file(), f"{current.name} imports {target!r}, which is not packaged"
             assert imported.is_relative_to(LINKML)
             pending.append(imported)
-    assert len(seen) > 1
+    assert len(seen) > 1 or name == "EVIDENCE"
 
 
 def test_wheel_ships_the_linkml_tree(tmp_path):
@@ -78,5 +78,5 @@ def test_wheel_ships_the_linkml_tree(tmp_path):
     }
     assert expected
     assert shipped == expected
-    assert "study_schema/linkml/extraction-deviations.yaml" in shipped
-    assert "study_schema/linkml/extraction-to-storage.map.yaml" in shipped
+    assert "study_schema/linkml/evidence.yaml" in shipped
+    assert "study_schema/linkml/neuroimaging-study/study.yaml" in shipped

@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "study-schema"
-version = "0.2.0"
+version = "0.3.0"
 description = "The contracts between the neurostuff pipeline's repositories, as pydantic models, JSON Schemas and file layouts generated from LinkML"
 readme = "README.md"
 requires-python = ">=3.11"
@@ -13,7 +13,6 @@ dependencies = ["pydantic>=2.6"]
 [project.optional-dependencies]
 # pyarty must carry pydantic payload support (File[Model]); main does once that change lands.
 layouts = ["pyarty @ git+https://github.com/jdkent/pyarty.git@main"]
-parquet = ["pyarrow>=14"]
 generate = ["linkml>=1.12"]
 test = ["pytest>=7"]
 docs = ["mkdocs>=1.6,<2", "mkdocs-material>=9.5", "linkml>=1.12"]

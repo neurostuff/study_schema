@@ -1,0 +1,420 @@
+id: https://neurostuff.org/schemas/neuroimaging-study/task
+name: neuroimaging-study-task
+title: Neuroimaging Study Task Module
+description: >-
+  The paradigm participants performed, and the conditions it was made of.
+
+prefixes:
+  linkml: https://w3id.org/linkml/
+  neurostudy: https://neurostuff.org/schemas/neuroimaging-study/
+imports:
+  - linkml:types
+  - ../evidence
+  - subsets
+  - acquisition
+  - design
+default_prefix: neurostudy
+default_range: string
+
+classes:
+
+  Task:
+    description: >-
+      A meaningful participant paradigm, such as a task, resting-state protocol,
+      stimulation, or passive viewing, performed in association with an acquisition.
+      A Task record is required wherever the study models conditions, a resting-state
+      protocol included. Acquisitions with no paradigm do not require one, even in a
+      longitudinal or interventional study: a structural comparison across occasions is
+      carried by the Effect's timepoint terms and linked through Analysis.acquisitions.
+    slots:
+      - stable_id
+    attributes:
+      local_id:
+        range: string
+        identifier: true
+        required: true
+      name:
+        in_subset: [model_extracted]
+        range: string
+        description: Short, unique label for the task or paradigm; corresponds conceptually to BIDS TaskName
+          when applicable.
+      paradigm:
+        in_subset: [model_extracted]
+        range: string
+        description: >-
+          The name with every qualifier that says how this version varies taken off and
+          moved to its own field: `Stroop task` for an emotional Stroop task, `flanker task`
+          for an auditory flanker task, `n-back task` for a food-picture n-back,
+          `incentive delay task` for a monetary incentive delay task. The same as `name`
+          when nothing qualifies it.
+
+          This is the extractor's split, made the same way in every paper. Whether the stem
+          or the qualified name is the paradigm is not a fact one paper can state; it is
+          decided across the corpus, in `paradigm_category`.
+      paradigm_category:
+        in_subset: [deterministic]
+        range: string
+        description: >-
+          The paradigm this task is grouped under, decided by task normalization across the
+          corpus rather than read from one paper. The stem in `paradigm` when the corpus
+          shows it varied -- `Stroop task` once an emotional, a counting or an auditory
+          Stroop appears beside it -- and the qualified name when that variant is the only
+          form ever seen. Citations sharpen the call: tasks whose `reference_ids` lead back
+          to the same originating paper belong to one lineage. An outside vocabulary such as
+          the Cognitive Atlas is a noisy suggestion, filtered against the corpus, never the
+          authority on which variants are paradigms.
+      reference_ids:
+        in_subset: [deterministic]
+        range: string
+        multivalued: true
+        description: >-
+          `references` resolved to the works they cite, as DOIs or PMIDs, through the
+          parsed paper's reference list. What links a task to the paper that introduced it
+          and to the adaptations that cite that paper, so a task's lineage can be followed.
+      variant_qualifiers:
+        in_subset: [model_extracted]
+        range: TaskQualifier
+        multivalued: true
+        inlined_as_list: true
+        description: >-
+          The words of `name` that `paradigm` leaves out, each with the axis it varies the
+          paradigm on. Each is also stated in its own field: a stimulus-content qualifier in
+          `stimulus_content`, a modality qualifier in `stimulus_modality` or
+          `response_modality`, a timing qualifier in `design_type`. Empty when `paradigm`
+          equals `name`.
+      description:
+        in_subset: [model_extracted]
+        range: string
+        description: Complete narrative description of what participants experienced and did.
+      conditions:
+        in_subset: [model_extracted]
+        range: Condition
+        multivalued: true
+        inlined_as_list: true
+        description: >-
+          The conditions this task was made of. These are the different states/modes of the task.
+      design_type:
+        in_subset: [model_extracted]
+        any_of:
+          - range: DesignType
+          - range: string
+        description: >-
+          How the task's events were modelled in time. Open vocabulary: write the source's
+          own wording in the field when nothing here fits.
+      acquisitions:
+        in_subset: [model_extracted]
+        range: Acquisition
+        multivalued: true
+        inlined: false
+        description: >-
+          The acquisition protocols used to collect data for this task.
+          Exclude structural scans unless they are part of the task itself.
+      presentation_software:
+        in_subset: [model_extracted]
+        range: string
+        description: Stimulus-presentation software name, version, and operating system when reported.
+      instructions:
+        in_subset: [model_extracted]
+        range: string
+        description: Task- or paradigm-specific instructions given to participants.
+      references:
+        in_subset: [model_extracted]
+        range: string
+        multivalued: true
+        description: >-
+          Works the source cites for this task, exactly as it writes them: an author-year
+          citation or a bracketed reference number, kept in the source's own punctuation.
+          Copy the in-text citation; do not resolve, expand or look it up.
+
+          Multivalued -- a task may cite the paradigm's origin, an adaptation, and the
+          stimulus set separately. Empty when the source cites nothing for the task.
+      stimuli:
+        in_subset: [model_extracted]
+        range: string
+        multivalued: true
+        description: >-
+          The materials presented to participants, in the source's own terms -- the stimulus
+          set, its name, how many items. One entry per distinct material;
+          `stimulus_modality` carries the sensory channel.
+      stimulus_content:
+        in_subset: [model_extracted]
+        range: string
+        multivalued: true
+        description: >-
+          What the task's stimuli were about when that holds across all its conditions --
+          food pictures at every n-back load, emotional words throughout a Stroop -- which
+          `Condition.stimulus_content` leaves unset because it does not tell the conditions
+          apart. The task-level half of the stimulus facet: a meta-analysis can ask for food
+          stimuli across paradigms, or for Stroop tasks across stimuli, without either
+          question splitting the other.
+      stimulus_modality:
+        in_subset: [model_extracted]
+        any_of:
+          - range: StimulusModality
+          - range: string
+        multivalued: true
+        description: >-
+          The sensory channel the stimuli were delivered through. Multivalued because a
+          paradigm may use more than one -- a photograph with a spoken label.
+
+          Often not stated in those words: a source naming IAPS, NimStim, Ekman faces or
+          film clips has said `visual` without using the word. Inferring it from such a cue
+          is intended, and the cue is what belongs in the evidence -- not the whole methods
+          section.
+      response_modality:
+        in_subset: [model_extracted]
+        any_of:
+          - range: ResponseModality
+          - range: string
+        multivalued: true
+        description: >-
+          How participants responded. Multivalued because a paradigm often collects more than
+          one -- a button press for accuracy and a spoken report afterwards.
+      performance_measures:
+        in_subset: [model_extracted]
+        range: string
+        multivalued: true
+        description: Behavioral variables recorded and summaries used to verify task performance.
+
+  TaskQualifier:
+    description: >-
+      One word or phrase of a task's name that varies its paradigm rather than naming it:
+      the `emotional` of an emotional Stroop task, the `auditory` of an auditory flanker.
+    attributes:
+      qualifier:
+        in_subset: [model_extracted]
+        range: string
+        required: true
+        description: The qualifier as the name prints it.
+      axis:
+        in_subset: [model_extracted]
+        any_of:
+          - range: TaskVariantAxis
+          - range: string
+        required: true
+        description: What the qualifier varies.
+
+  Condition:
+    description: >-
+      A named condition of a task: a modelled state, event type, or baseline that an analysis
+      can contrast against another. Only what happened inside the paradigm -- the occasion the
+      task was run on and the arm it was run under are Timepoints and Arms, and enter an
+      analysis as levels of their own model terms, compared by `Cell`s on the Effect.
+    slots:
+      - stable_id
+    attributes:
+      local_id:
+        range: string
+        identifier: true
+        required: true
+        description: Stable identifier.
+      name:
+        in_subset: [model_extracted]
+        range: string
+        required: true
+        description: Short condition label that distinguishes the condition from other task periods or modeled
+          effects.
+      stimulus_content:
+        in_subset: [model_extracted]
+        range: string
+        multivalued: true
+        description: >-
+          What this condition's stimuli were about -- their category, not the channel
+          (`Task.stimulus_modality`) or the materials (`Task.stimuli`): a cigarette
+          photograph is `cigarettes`. Faces, scenes, words, tones, music, food, money --
+          examples, not a vocabulary.
+
+          Leave unset where the stimulus does not distinguish this condition from the
+          others: every n-back load level shows the same letters.
+      condition_kind:
+        in_subset: [model_extracted]
+        any_of:
+          - range: ConditionKind
+          - range: string
+        description: >-
+          What kind of state this was: an active task state, a rest or fixation period, or a
+          state the source calls a control or neutral condition. A field of its own rather
+          than a phrase in `description`, which a consumer cannot reliably read it out of.
+      description:
+        in_subset: [model_extracted]
+        range: string
+        description: >-
+          Complete definition of the condition, including whether it put a demand on the
+          participant. Whether it was a rest, fixation, or control state belongs in
+          `condition_kind`.
+
+          A rest or fixation period inside another paradigm is a Condition of that paradigm's
+          Task. A standalone resting-state run is not: it is its own Task, with one condition or
+          none. The distinction is which paradigm the participant was in, not what they were
+          doing -- a fixation baseline between working-memory blocks belongs to the
+          working-memory Task.
+
+          What a tested effect was measured against is not recorded here: a contrast against this
+          condition gives it a `negative` cell, and a contrast against the unmodelled implicit
+          baseline has no second cell.
+
+enums:
+
+  TaskVariantAxis:
+    in_subset: [model_extracted]
+    description: >-
+      What a task-name qualifier varies about its paradigm. Open vocabulary: write the
+      source's own wording when nothing here fits.
+    permissible_values:
+      stimulus_content:
+        in_subset: [model_extracted]
+        description: What the stimuli are about -- emotional, food, alcohol, numerical, face.
+      stimulus_modality:
+        in_subset: [model_extracted]
+        description: The sensory channel -- auditory, visual, tactile.
+      response_modality:
+        in_subset: [model_extracted]
+        description: How the subject answers -- vocal, manual, saccadic.
+      design:
+        in_subset: [model_extracted]
+        description: How events are timed -- block, event-related, rapid, mixed.
+      adaptation:
+        in_subset: [model_extracted]
+        description: >-
+          A modified or shortened version, or one adapted for a population -- modified,
+          child-friendly, short, computerized.
+
+  ConditionKind:
+    in_subset: [model_extracted]
+    description: >-
+      What kind of state a condition was, in itself. Open vocabulary: write the source's own
+      wording in the field when nothing here fits.
+
+      Intrinsic to the condition and not its role in any one contrast. What a tested effect
+      was measured against is carried by `Cell.direction`, which a contrast fills for each
+      side; a condition can be the comparator in one analysis and the target in another, and
+      recording that here would make it a property of the wrong thing.
+    permissible_values:
+      task_state:
+        description: >-
+          A state the paradigm put the participant in, active or passive: performing a trial
+          and responding, or viewing, listening to or receiving stimuli --
+          passive viewing, passive listening, passive tactile stimulation. Most conditions are task_state.
+      rest:
+        description: >-
+          A period with no task demand, in which the participant was asked only to rest. A
+          rest block inside another paradigm; a standalone resting-state run is its own Task.
+      fixation:
+        description: >-
+          A period spent fixating a cross or point, with no other demand. Distinguished from
+          `rest` because papers report them separately and use them differently.
+      control_state:
+        description: >-
+          A state the source itself calls a control, neutral, or comparison condition --
+          matched to the state of interest on everything but the manipulation. Recorded
+          because the source labelled it so, not because a contrast used it that way.
+
+  DesignType:
+    in_subset: [model_extracted]
+    description: >-
+      How a task's events were modelled in time -- not what the task was or what it showed.
+      Open vocabulary: write the source's own wording in the field when nothing here fits.
+    permissible_values:
+      block:
+        in_subset: [model_extracted]
+        description: >-
+          Conditions presented in extended runs of like trials and modelled as those runs.
+          Covers `blocked`, `block design` and a randomised or alternating block order:
+          randomisation is how the blocks were sequenced, not a different design.
+      event_related:
+        in_subset: [model_extracted]
+        description: >-
+          Individual trials modelled as separate events. Rapid, slow and fast variants are
+          this design at different inter-stimulus intervals; write the source's phrase in
+          the field when that distinction matters.
+      mixed:
+        in_subset: [model_extracted]
+        description: >-
+          Both in one run -- events modelled within blocks that are themselves modelled.
+          Only where the source says it used both, not where a block design happens to have
+          trials.
+      continuous:
+        in_subset: [model_extracted]
+        description: >-
+          No discrete events modelled: resting state, film or music played through,
+          naturalistic viewing. The task ran continuously and the analysis is of that run.
+
+  StimulusModality:
+    in_subset: [model_extracted]
+    description: >-
+      The sensory channel a task's stimuli were delivered through.
+      Open vocabulary: write the source's own wording in the field when nothing here fits.
+    permissible_values:
+      visual:
+        in_subset: [model_extracted]
+        description: >-
+          Anything seen -- photographs, faces, scenes, words on a screen, film clips,
+          gratings, a fixation cross. The commonest modality in the literature by a wide
+          margin, and the one a named stimulus set usually implies.
+      auditory:
+        in_subset: [model_extracted]
+        description: Anything heard -- speech, tones, music, environmental sounds, noise bursts.
+      tactile:
+        in_subset: [model_extracted]
+        description: >-
+          Touch or somatosensory delivery -- brushing, vibration, pressure, temperature,
+          electrical or noxious stimulation of the skin.
+      olfactory:
+        in_subset: [model_extracted]
+        description: An odour delivered to the nose.
+      gustatory:
+        in_subset: [model_extracted]
+        description: A taste delivered to the mouth -- sucrose, quinine, juice, a tasteless control.
+      interoceptive:
+        in_subset: [model_extracted]
+        description: >-
+          A stimulus acting on internal state rather than an external sense -- gastric or
+          bladder distension, inspiratory load, infusion, induced hunger or thirst.
+      none:
+        in_subset: [model_extracted]
+        description: >-
+          A positive assertion that no stimulus was presented -- resting state, or a task
+          driven entirely by instruction or self-generated thought. Not the same as leaving
+          the field empty, which says nobody looked.
+
+  ResponseModality:
+    in_subset: [model_extracted]
+    description: >-
+      How participants responded during a task.
+      Open vocabulary: write the source's own wording in the field when nothing here fits.
+    permissible_values:
+      button_press:
+        in_subset: [model_extracted]
+        description: >-
+          A discrete report on a button box, keypad, keyboard, joystick, or mouse. The
+          commonest response in the literature by a wide margin.
+      hand_movement:
+        in_subset: [model_extracted]
+        description: >-
+          A hand or arm movement that is itself the response rather than a report -- finger
+          tapping, a sequence, grasping, reaching, writing, drawing.
+      speech:
+        in_subset: [model_extracted]
+        description: An overt vocal response -- naming, reading aloud, answering, generating words.
+      covert_response:
+        in_subset: [model_extracted]
+        description: >-
+          A response made silently and not emitted -- covert naming, subvocal rehearsal,
+          imagined movement, counting to oneself. CogPO's covert response: real, instructed, and
+          unobservable, so no accuracy comes with it.
+      eye_movement:
+        in_subset: [model_extracted]
+        description: A saccade, antisaccade, smooth pursuit, fixation shift, or instructed blink.
+      foot_or_leg_movement:
+        in_subset: [model_extracted]
+        description: A pedal press, foot or toe tapping, or ankle or leg movement.
+      oral_nonspeech:
+        in_subset: [model_extracted]
+        description: >-
+          A mouth or airway action that is not speech -- swallowing, chewing, tongue or jaw
+          movement, a breath hold.
+      none:
+        in_subset: [model_extracted]
+        description: >-
+          The task required no response: passive viewing or listening, film watching, resting
+          state. A positive statement, and not the same as leaving the field empty.

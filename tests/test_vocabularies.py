@@ -3,7 +3,7 @@
 import pytest
 
 from study_schema import vocabularies as v
-from study_schema.models import extraction, storage
+from study_schema.models import record
 
 NAMES = [
     "mondo",
@@ -61,7 +61,7 @@ def test_the_inventory_families_records_carry_are_task_families(family):
 
 
 def test_a_condition_kind_is_a_condition_kind_or_an_implicit_baseline():
-    kinds = {k.value for k in storage.ConditionKind}
+    kinds = {k.value for k in record.ConditionKind}
     assert set(v.vocabulary("condition_kind").values) == kinds | {"implicit_baseline"}
 
 
@@ -122,5 +122,5 @@ def test_a_string_records_carried_before_the_manifest_is_not_a_name(old):
 
 
 def test_the_schema_lists_every_name():
-    description = extraction.Normalization.model_fields["vocabulary"].description
+    description = record.Normalization.model_fields["vocabulary"].description
     assert all(name in description for name in NAMES)

@@ -1,0 +1,44 @@
+id: https://neurostuff.org/schemas/neuroimaging-study/subsets
+name: neuroimaging-study-subsets
+title: Neuroimaging Study Subsets Module
+description: >-
+  Named subsets of the study schema, marking how each field is filled. They are marks
+  only: no generator derives a narrowed schema from them, and the full schema is the only
+  schema.
+
+  This module holds no classes. It exists as a leaf that every other module imports,
+  because the modules import each other but never the entrypoint: a subset referenced by
+  an attribute in analysis.yaml has to be resolvable from analysis.yaml. This is the same
+  reason the shared vocabularies live in analysis_enums.
+prefixes:
+  linkml: https://w3id.org/linkml/
+  neurostudy: https://neurostuff.org/schemas/neuroimaging-study/
+imports:
+  - linkml:types
+default_prefix: neurostudy
+default_range: string
+
+subsets:
+
+  deterministic:
+    description: >-
+      Filled by code rather than by reading the source: an API or web-service lookup, a
+      locally stored dataset, a value derived from other fields, or an identifier the
+      pipeline generates. Re-running the pipeline reproduces the value exactly.
+
+      A deterministic slot is never required on a class the model extracts into, so a record
+      is valid before any derivation has run.
+
+      Identifiers and type designators carry neither this mark nor `model_extracted`: the
+      extractor names an identifier, and a designator follows from the class it sits on.
+
+  model_extracted:
+    description: >-
+      Filled by a language model reading the source. The value is a claim about a
+      publication, so it carries an entry in the record's `evidence` list and the only way to
+      change it is to re-run the extractor.
+
+      Every field is in exactly one of `deterministic` and `model_extracted`, which
+      tests/test_field_provenance.py enforces. Neither is a standalone schema: the two are
+      interleaved down every path from the tree root, so pruning to either alone strands the
+      other's fields.

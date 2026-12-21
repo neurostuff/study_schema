@@ -1,22 +1,25 @@
-"""Every extraction entity carries an optional stable_id, a UUID the store mints."""
+"""Every record entity carries an optional stable_id, a UUID the store mints."""
 
 import pytest
 from pydantic import BaseModel, ValidationError
 
 from conftest import load
 from study_schema import jsonschema
-from study_schema.models import extraction
+from study_schema.models import record as models
 
 STABLE_ID = "3f2b8c1e-9a4d-4e7b-8c2a-1d5e6f7a8b90"
+# Entities with a local_id that the store does not track across re-runs.
+UNTRACKED = {"StatisticalMap"}
 
 
 def _entity_classes():
     return [
         name
-        for name, model in vars(extraction).items()
+        for name, model in vars(models).items()
         if isinstance(model, type)
         and issubclass(model, BaseModel)
         and "local_id" in model.model_fields
+        and name not in UNTRACKED
     ]
 
 
@@ -24,18 +27,19 @@ def test_record_with_stable_id_on_its_entity_validates(example_paths):
     validator = pytest.importorskip("jsonschema", reason="optional: JSON Schema validation")
     record = load(example_paths["record"])
     record["stable_id"] = STABLE_ID
+    record["groups"][0]["stable_id"] = STABLE_ID
 
-    extraction.Study.model_validate(record)
-    validator.validate(record, jsonschema.load("extraction-record"))
+    models.Study.model_validate(record)
+    validator.validate(record, jsonschema.load("study-record"))
 
 
 def test_record_without_stable_id_still_validates(example_paths):
     validator = pytest.importorskip("jsonschema", reason="optional: JSON Schema validation")
     record = load(example_paths["record"])
-    record.pop("stable_id")
+    record.pop("stable_id", None)
 
-    extraction.Study.model_validate(record)
-    validator.validate(record, jsonschema.load("extraction-record"))
+    models.Study.model_validate(record)
+    validator.validate(record, jsonschema.load("study-record"))
 
 
 @pytest.mark.parametrize(
@@ -53,18 +57,16 @@ def test_malformed_stable_id_is_refused(value, example_paths):
     record["stable_id"] = value
 
     with pytest.raises(ValidationError, match="Invalid stable_id format"):
-        extraction.Study.model_validate(record)
+        models.Study.model_validate(record)
     with pytest.raises(validator.ValidationError, match="does not match"):
-        validator.validate(record, jsonschema.load("extraction-record"))
+        validator.validate(record, jsonschema.load("study-record"))
 
 
 def test_each_entity_class_has_the_slot_in_its_json_schema():
-    document = jsonschema.load("extraction-record")
-    definitions = dict(document.get("$defs", {}))
-    definitions.setdefault(document["title"], document)
+    definitions = jsonschema.load("study-record")["$defs"]
     classes = _entity_classes()
 
-    assert len(classes) > 1
+    assert len(classes) > 10
     for name in classes:
         properties = definitions[name]["properties"]
         assert "stable_id" in properties, name

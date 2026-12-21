@@ -1,165 +1,106 @@
 # Schemas
 
-This repository is the schema: LinkML YAML, and the prose that says how to read a paper into
-it. The only Python here is generated from that YAML -- the `study-schema` package, which
-hands the contracts to every repository that produces or consumes them (see
-[The contracts as a package](#the-contracts-as-a-package)).
+This repository is the schema: LinkML YAML, the evidence add-on that goes with it, and the
+prose that says how to read a paper into it. The Python here is generated from that YAML --
+the `study-schema` package, which hands the contracts to every repository that produces or
+consumes them (see [The contracts as a package](#the-contracts-as-a-package)) -- plus four
+small rule modules (`keys`, `spaces`, `statistics`, `vocabularies`) that three repositories
+must apply identically. Nothing here transforms a record from one shape into another: there
+is one shape.
 
-Everything else that *reads* the schema lives in
-[pondie](https://github.com/neurostuff/pondie) — the generator, the checks this README
-runs, the extraction pipeline, and the three modules that define what a record means
-(`schema_utils`, `text_index`, `table_parse`). pondie carries this repository as a
-submodule, so a schema change and the code that consumes it are versioned together without
-either being a copy of the other.
+The LinkML lives under `src/study_schema/linkml/`:
 
-The LinkML lives under `src/study_schema/linkml/`. `neuroimaging-study-storage.yaml` and the modules under `neuroimaging-study-storage/` are
-the full storage schema: everything we might ever want to represent. It is the source of
-truth and is never narrowed in place.
+| File | What it is |
+|---|---|
+| `neuroimaging-study.yaml`, `neuroimaging-study/` | The study record: everything we might ever want to represent about one paper. The source of truth, never narrowed in place |
+| `evidence.yaml` | The evidence sidecar the record imports: evidence, normalizations and pipeline provenance, keyed by slot path |
+| `neuroimaging-paper-parse.yaml`, `neuroimaging-paper-parse/` | The parsed paper and coordinate parse ingestion hands downstream |
+
+## One record, with evidence beside it
+
+pondie extracts a study record, the pipeline adds evidence and normalizations to it, and
+neurostore ingests it. All three read and write the same classes: `Study` and everything it
+holds. Values sit in their slots bare --
+
+```json
+{"groups": [{"local_id": "g1", "name": "participants", "species": "human", "enrolled_count": 20}]}
+```
+
+-- and what is known about each value sits in root lists, keyed by the slot's path from the
+root:
+
+```json
+{"evidence": [
+  {"path": "groups[0].enrolled_count", "extraction_status": "extracted", "value_source": "reported",
+   "sets": [{"source": "model_quote", "spans": [{"text": "Twenty participants", "start_char": 115, "end_char": 134}]}]},
+  {"path": "groups[0].age_mean", "extraction_status": "not_reported", "unreported_reason": "outside_text"}
+]}
+```
+
+| Root list | One entry per | Written by |
+|---|---|---|
+| `evidence` | slot the extractor examined: whether a value was found (`extraction_status`), how it relates to the source (`value_source`), why there is none (`unreported_reason`), the supporting spans (`sets`) | the evidence pass |
+| `normalized` | normalizer reading of a value onto a vocabulary (`Normalization`), several per path when a list's items or a value's heads normalize separately | the normalization pass |
+| `extraction_metadata` | record: model, prompt version, text hash, section index | the extractor |
+
+A path is slot names joined by `.`, with an inlined list's item chosen by position:
+`analyses[2].effect.cells[1].direction`. It ends on a slot holding a value or a reference,
+never on an inlined object, and a multivalued slot such as `hypothesis` takes one entry for
+the whole list. A slot examined and found absent is left out of the record and has an entry
+with `extraction_status: not_reported`; a slot with no entry was not examined, or was
+filled by code. LinkML checks a path's spelling but not that it names a slot, so
+`tests/test_evidence_paths.py` walks every path in the examples through SchemaView.
+
+Four rules keep one record valid at every stage:
+
+- **A field filled by code is optional.** Every field is marked `deterministic` or
+  `model_extracted` (below). A deterministic field -- `Group.is_healthy`,
+  `Study.outcome_summary`, `Study.bibliography` -- is never required on a class the model
+  extracts into, so a record straight from the decoder validates before any derivation
+  runs. Classes copied whole from the parse, such as `Bibliography`, keep their own
+  required fields.
+- **A fact the paper may not state is recommended, not required.** `Analysis.prespecification`,
+  `Cell.direction`, `Region.definition_method` and eleven more are answered with a value or a
+  `not_reported` evidence entry; `study_schema.jsonschema.unanswered(record)` finds the ones
+  answered neither way (see *Recommended slots* below).
+- **The definition lists are required.** `groups`, `tasks`, `assessments`, `regions`,
+  `devices`, `acquisitions`, `preprocessings`, `model_estimations`, `inference_settings` and
+  `measures` must be present, `[]` when the paper defines none. Guided decoding drops what a
+  schema does not require, and before this about 1,260 records silently omitted them.
+- **Entities are keyed by `local_id`.** It is the LinkML identifier everywhere and every
+  reference resolves through it; the store's database ids stay outside the schema.
+  `stable_id` is the UUID the store mints the first time it sees an entity, so a re-run
+  matches the same one.
 
 ## Per-field metadata
 
-Three axes annotate the storage fields, and they deliberately do not collapse into one. A
-field can be filled deterministically and still be outside the MVP, or be low priority and
-inside it.
+Two axes annotate the record's fields, and they deliberately do not collapse into one: a
+field filled by code can still be urgent to review, and a field a model reads can be low
+priority.
 
 | Axis | Where it lives | Question it answers |
 |---|---|---|
-| Does a release represent this field? | `in_subset: [mvp]` | Is this in the MVP? |
 | How does the field get filled? | `in_subset: [deterministic]` or `in_subset: [model_extracted]` | Does code fill it — API lookup, local store, derived value, generated identifier — or does a language model read it out of the source? |
-| How urgently does a human review it? | `storage-parameter-priorities.yaml`, keyed `Class.field` → `0`–`3` or `n/a` | Reviewer triage order |
+| How urgently does a human review it? | [`docs/design/storage-parameter-priorities.yaml`](docs/design/storage-parameter-priorities.yaml), keyed `Class.field` → `0`–`3` or `n/a` | Reviewer triage order |
 
-The subsets are declared in `neuroimaging-study-storage/subsets.yaml` and marked on the
-attribute itself:
+The subsets are declared in `neuroimaging-study/subsets.yaml` and marked on the attribute
+itself:
 
 ```yaml
       publication_year:
-        in_subset: [mvp, deterministic]
+        in_subset: [deterministic]
         range: integer
       design:
-        in_subset: [mvp, model_extracted]
+        in_subset: [model_extracted]
 ```
 
-Identifiers are minted at ingestion, so they count as `deterministic` whether or not they
-carry the mark. Type designators are structural rather than either: the extraction record
-states which variant it is — nothing downstream could guess — and storage keeps the same
-slot, so they are in both schemas and in neither subset.
+Identifiers and type designators are structural rather than either, and carry no mark. The
+marks are marks only: no generator derives a narrowed schema from them.
 
-```bash
-python3 -m pondie.schema.checks.storage_parameter_priorities  # every field has exactly one priority entry
-python3 -m pondie.schema.checks.field_provenance              # every field says how it gets filled
-python3 -m pondie.schema.checks.field_provenance --strict     # ...and none are left unclassified
-```
-
-`field_provenance` fails on a field marked both `deterministic` and
-`model_extracted`, or on an identifier marked `model_extracted`. Fields not yet classified
-are reported as remaining work and only fail under `--strict`, so the check is usable while
-the pass is in progress. It also prints where the marks disagree with `n/a` in the priority
-file, as a second opinion rather than an authority — `n/a` has carried the same meaning as
-`deterministic`, so a disagreement usually means a field changed hands and the priority
-entry has not caught up.
-
-## Generating the MVP schema
-
-**Not implemented.** No `gen_mvp_schema.py` appears anywhere in this repository's history
-and no `neuroimaging-study-storage-mvp` tree is committed, so what follows is the design a
-generator would be written to. It is kept because the `mvp` marks it reads are on the
-fields today, and because the constraints below are what makes them meaningful.
-
-Attributes are the only thing marked. A class has no mark of its own — it survives when a
-marked attribute's range points at it — so leaving every attribute of a class unmarked is
-how a whole entity gets dropped. Identifiers and type designators are kept without a mark,
-but do not by themselves keep a class alive.
-
-The generated tree would be committed and must not be hand-edited. The generator must
-refuse to write a structurally broken schema, reporting instead when a marked attribute
-points at a
-class with nothing marked in it, or when a surviving class drops a `required` field.
-`required` is only enforced inside classes that survive, so a field required within an
-entity we do not extract is not a problem.
-
-Only `mvp` generates a schema. `deterministic` and `model_extracted` label fields across
-the whole schema rather than slicing it — the two are interleaved down every path from the
-tree root, so pruning to either would strand the other's fields. Each subset declaration
-says which it is via a `generates_schema` annotation, and the generator refuses the ones
-that do not.
-
-## The extraction schema
-
-The extraction schema is the storage schema with the values wrapped. Same classes, same
-slots, same nesting; a scalar becomes an `ExtractedValue` carrying the evidence a model
-found for it. It is generated, so that stays true:
-
-```bash
-python3 -m pondie.schema.generate           # writes neuroimaging-study-extraction{.yaml,/}
-python3 -m pondie.schema.generate --check   # fails when the committed tree is out of date
-```
-
-The projection is mechanical, and the whole of it is:
-
-| Storage | Extraction |
-|---|---|
-| `in_subset: [model_extracted]` | kept |
-| `in_subset: [deterministic]` | dropped — code fills it, so there is nothing to read off the page |
-| `id` (`identifier: true`) | `local_id`, a plain string and still the class's `identifier`; storage mints its own id at ingestion |
-| `range: string` | `ExtractedString` |
-| `range: integer` / `float` / `boolean` | `ExtractedInteger` / `ExtractedNumber` / `ExtractedBoolean` |
-| `range: <Enum>` | `Extracted<Enum>`, a generated wrapper whose `value` is that same closed vocabulary |
-| `any_of: [<Enum>, string]` | `Extracted<Enum>`, whose `value` keeps the same `any_of` — the escape hatch moves inside the wrapper |
-| `multivalued: true` on any of the above | the cardinality moves inside: `Extracted<T>List`, one wrapper over a list, under one evidence record |
-| `range: <Class>`, inlined | unchanged; the child is projected too |
-| `range: <Class>`, not inlined | unchanged; LinkML resolves it through the target's `local_id` |
-| `minimum_value`, `rules`, `unique_keys` | dropped — they constrain a scalar, and the wrapper is in the way. The run report lists each one |
-
-The vocabularies come across whole: 34 enums, 186 permissible values, 180 of them with
-descriptions, and each field's range copied exactly — closed where storage is closed, open
-where storage left an escape hatch. A closed one compiles to a real `enum` in the generated
-JSON Schema, so structured output can be constrained to it. Storage has 37; the three that do
-not project are the ones no extracted field reaches — `EffectKind`, which no slot has as a
-range at all, `StudyType`, which the API supplies, and `EdgeDirectionality`, which the mapper
-derives.
-
-Anything that is not mechanical lives in `extraction-deviations.yaml`, in two parts.
-`required_additions` is what extraction has because it is an extraction — which model ran,
-what text it read, where the sections of that text begin and end. `deviations` is where the
-two schemas are allowed to disagree about the domain, and it starts empty: the baseline is
-that they are identical, and each entry is a claim that a paper-reading model does better
-with a different shape. The generator refuses an entry that does not say what it rests on.
-
-## Keeping extraction and storage in step
-
-The extraction schema is a projection, so `extraction-to-storage.map.yaml` is an
-identity map. It holds 35 derivations, 5 free-text tables and 1 conditional field;
-everything else is the field of the same name on the same class, with `.value` unwrapped.
-
-```bash
-python3 -m pondie.schema.checks.extraction_to_storage_map
-```
-
-Three things must hold, and each fails in its own way:
-
-| Check | The drift it catches |
-|---|---|
-| Every extracted storage field has an extraction field of the same name, and every extraction field has a storage field to land in | A rename on either side, or a shape change applied through `extraction-deviations.yaml` without a matching map entry |
-| `derivations` names exactly the storage fields marked `deterministic` | A field that changes hands — from an API lookup to something a model reads, or back |
-| Each enum-ranged field's extraction wrapper carries the same vocabulary with the same range and the same cardinality | A projection that opens a closed vocabulary, letting through a value storage rejects — or closes an open one, making the extractor coerce |
-
-**There is no normalize step, and this is recent.** Extraction used to flatten every
-vocabulary to `ExtractedString`, and 16 tables holding 316 synonyms were the only route from
-a paper's wording back to a permissible value. Now the extractor emits a value storage
-already accepts, so the tables had nothing left to do and were deleted; `git log` has them.
-
-The five fields storage keeps as `range: string` — `Group.age_unit`, `ModelEstimation.stage`
-and friends — still have a table under `free_text_normalizations`. There is no vocabulary to
-project and nothing makes their wording consistent, so it earns its place. It normalizes for
-queryability rather than for validity: an unmatched value is already storable, which is also
-why nothing checks it. `ModelEstimation.stage` is the clearest case — it labels an estimation
-stage in the source's words, and which stage fed which is `inputs_from`, so a value the table
-misses costs a facet and nothing structural.
-
-The direction that check three catches is worth naming, because only one half of it is
-loud. Opening a closed vocabulary fails at ingestion. Closing an open one works fine and
-quietly costs you something: an open vocabulary is where the paper's own wording is worth
-keeping, since an answer the vocabulary has no slot for is the evidence it is short a value.
+The tests enforce both axes: `tests/test_field_provenance.py` fails on a field
+marked neither or both, or on a deterministic field required where the model extracts, and
+`tests/test_priorities.py` fails when a field has no priority, a priority names no slot
+(resolved through SchemaView), or a priority is not `0`–`3` or `n/a`.
 
 ## The paper-parse schema
 
@@ -171,9 +112,9 @@ ingestion workflow hands downstream, as contracts both sides validate against:
 | `ParsedPaper`: the text every offset addresses, tables row by row, bibliography, `is_meta_analysis` | ns-pond-ingestion-workflow (extract, metadata, triage) | the workflow's coordinate stages, pondie, neurostore |
 | `CoordinateParse`: points grouped into keyed analyses, with roles and sign splits | ns-pond-ingestion-workflow (analyses, resolve, space); pondie for a revision | pondie, neurostore |
 
-They live here rather than as a NIMADS extension because the extraction and storage
-records point into them: evidence spans address `ParsedPaper.text_sha256`, and
-`CoordinateSet.id` is a `CoordinateParse` key. NIMADS stays the meta-analysis
+They live here rather than as a NIMADS extension because the study record points into
+them: evidence spans address `ParsedPaper.text_sha256`, and `CoordinateSet.local_id` is a
+`CoordinateParse` key. NIMADS stays the meta-analysis
 interchange. A `ParsedPoint`'s `coordinates`, `space` and `values` carry NIMADS's names and
 meaning, so projecting a parse onto a studyset is a field copy.
 
@@ -200,8 +141,8 @@ What each side may rely on:
   version it is (`version`: `vor`, `am`, `submitted`), its own `license`, and, for a copy we
   hold, how we obtained it (`access`: `public`, `tdm_grant`, `unrecorded`).
   `ParsedPaper.text_copy` is the copy the text was read from; `ParsedPaper.reported_copies`
-  are copies a source lists and we do not hold. Copies are the parse's alone: storage holds
-  no copy. `Bibliography.license` is the paper's
+  are copies a source lists and we do not hold. Copies are the parse's alone: the record
+  holds no copy. `Bibliography.license` is the paper's
   licence: the version of record's, or the preprint's while `publication_status` is
   `preprint`. A licence names its `license_id` (OpenAlex's licence slugs, `cc-by` and the
   rest) and its `determination`: `stated` by a named source, or `assumed` all rights reserved when
@@ -223,12 +164,11 @@ What each side may rely on:
   refused on purpose. A missing abstract or licence statement is null, never `""`.
 - **The bibliography is defined once, and never extracted.** `Bibliography` (title,
   authors, journal, year, abstract, PubMed types, the paper's licence, corrections) and
-  `ArticleIdentifiers` live in the storage schema's `bibliography` module, and the parse
-  imports them. The storage `Study` holds the parsed paper's two objects unchanged, as
-  `Study.bibliography` and `Study.identifiers` (two whole-object `copy` entries in
-  `extraction-to-storage.map.yaml`), so no field has a second definition or a translation
-  rule. The extraction record carries none of them: a model is never asked for a
-  bibliographic fact, and pondie skips a paper whose `is_meta_analysis` is true. Language
+  `ArticleIdentifiers` live in the record schema's `bibliography` module, and the parse
+  imports them. The record holds the parsed paper's two objects unchanged, as
+  `Study.bibliography` and `Study.identifiers`, both deterministic and copied whole at
+  ingestion, so no field has a second definition or a translation rule. A model is never
+  asked for a bibliographic fact, and pondie skips a paper whose `is_meta_analysis` is true. Language
   and publication types come only from the parsed paper, which ingestion fills from
   PubMed, so a criterion on either (English only, no reviews) is answered by joining the
   record to its parse through `parse_id`; neurostore persists neither.
@@ -285,7 +225,7 @@ What each side may rely on:
   analysis, even on the same rows: an omnibus F and its directional post-hoc t are two.
   `thresholds` holds every level the paper states (a voxel height and a cluster
   correction together), so pondie copies them into InferenceSettings rather than
-  re-reading them. Where storage's single `multiple_comparison_method` cannot hold two
+  re-reading them. Where the record's single `multiple_comparison_method` cannot hold two
   levels, the parse keeps both.
 - **Roles are set by the ingestion workflow and audited by pondie.** The `roles` classifier
   stage sets `role`, `anchor_kind`, `from_prior_study` (a flag beside the role, not a
@@ -302,7 +242,7 @@ Not done yet:
 
 ## The contracts as a package
 
-Four artifacts cross a repository boundary, and each has one definition here. The
+Three artifacts cross a repository boundary, and each has one definition here. The
 `study-schema` Python package carries them as pydantic models and JSON Schemas generated from
 the YAML, so a producer and a consumer cannot hold different copies of a contract:
 
@@ -310,15 +250,14 @@ the YAML, so a producer and a consumer cannot hold different copies of a contrac
 |---|---|---|---|---|
 | Parsed paper | ingestion | pondie, the ingester | `study_schema.models.paper_parse.ParsedPaper` | `parsed-paper` |
 | Coordinate parse, original or revision | ingestion; pondie for a revision | pondie, the ingester | `study_schema.models.paper_parse.CoordinateParse` | `coordinate-parse` |
-| Extraction record | pondie | the ingester | `study_schema.models.extraction.Study` | `extraction-record` |
-| Storage study | the ingester | neurostore | `study_schema.models.storage.Study` | `storage-study` |
+| Study record | pondie, then the evidence and normalization passes | the ingester, neurostore | `study_schema.models.record.Study` | `study-record` |
 
 The studyset neurostore hands compose-runner and NiMARE is NIMADS, which neurostore's OpenAPI
 already specifies; it is not repeated here.
 
 ```bash
-pip install "study-schema @ git+https://github.com/neurostuff/study_schema"            # models + JSON Schema
-pip install "study-schema[layouts] @ git+https://github.com/neurostuff/study_schema"   # + file layouts
+pip install "study-schema @ git+https://github.com/neurostuff/study_schema@v0.3.0"            # models + JSON Schema
+pip install "study-schema[layouts] @ git+https://github.com/neurostuff/study_schema@v0.3.0"   # + file layouts
 ```
 
 ```python
@@ -326,11 +265,15 @@ from study_schema.models.paper_parse import CoordinateParse
 parse = CoordinateParse.model_validate_json(path.read_bytes())
 ```
 
-**The LinkML itself.** The YAML ships inside the package under `study_schema.linkml`, so a consumer that needs the source reads it from the installed copy rather than from a checkout: `study_schema.linkml.EXTRACTION`, `STORAGE` and `PAPER_PARSE` are `pathlib.Path`s to the three top-level schemas, which import their modules by relative path, and `study_schema.linkml.EXTRACTION.parent` is the directory they sit in. The contract files that pondie checks, `extraction-deviations.yaml` and `extraction-to-storage.map.yaml`, are packaged alongside them. `storage-parameter-priorities.yaml` is reviewer triage data and is not packaged. `tools/generate_models.py` reads the same files, so the copy a consumer holds is the one the committed models were generated from.
+**The LinkML itself.** The YAML ships inside the package under `study_schema.linkml`, so a consumer that needs the source reads it from the installed copy rather than from a checkout: `study_schema.linkml.RECORD`, `EVIDENCE` and `PAPER_PARSE` are `pathlib.Path`s to the top-level schemas, which import their modules by relative path, and `study_schema.linkml.RECORD.parent` is the directory they sit in. `docs/design/storage-parameter-priorities.yaml` is reviewer triage data and is not packaged. `tools/generate_models.py` reads the same files, so the copy a consumer holds is the one the committed models were generated from.
+
+**Pinning.** Consumers pin a tagged release, `study-schema @ git+https://github.com/neurostuff/study_schema@v<version>`, rather than a commit or a submodule, so every repository reads one version of the record at a time.
 
 **Reference properties.** A string property that holds another entity's `local_id` carries `"x-reference": "<TargetClass>"` on the property itself, beside its `type`; for a multivalued slot that property is the array, not its `items`. The keyword is set from the LinkML induced slots, so `is_a` and `slot_usage` apply, and only where the range class has an identifier and the slot is not inlined. JSON Schema validators ignore it, and `study_schema.jsonschema.references(name)` returns the same relationships as `Reference(cls, slot, target, multivalued)` named tuples, sorted by class and slot.
 
 **Unique keys.** A class with a LinkML `unique_keys` carries `"x-unique-keys": [[slot, ...], ...]` on its definition, its own keys first and then inherited ones with each key's slots in declared order, and `study_schema.jsonschema.unique_keys(name)` returns them as a dict from class to tuples of slot names.
+
+**Recommended slots.** A class with slots marked LinkML `recommended: true` carries `"x-recommended": [slot, ...]` on its definition. Each is a fact the paper may not state; the record answers it with a value or with an evidence entry for its path stating `extraction_status: not_reported`, and since JSON Schema cannot say "or" the slot itself is optional. `study_schema.jsonschema.recommended(name)` returns the lists, and `study_schema.jsonschema.unanswered(record)` returns the paths of recommended slots a record answers neither way.
 
 **Property order.** Each object's `properties` follow the LinkML's declared slot order, inherited slots included, rather than alphabetical order.
 
@@ -345,7 +288,7 @@ into the models and write back byte for byte:
 
     <corpus>/<study_id>/parse/parsed_paper.json        ParsedPaper           ingestion writes
     <corpus>/<study_id>/parse/coordinate_parse.json    CoordinateParse       ingestion writes
-    <run>/records/<study_id>.extraction.json           extraction Study      pondie writes
+    <run>/records/<study_id>.extraction.json           record Study          pondie writes
     <run>/revisions/<study_id>.coordinate_parse.json   CoordinateParse       pondie writes
 
 Only those files are the contract; a read ignores everything else in either tree, so
@@ -383,8 +326,11 @@ here, so its ancestors and the normalizer's mapping agree. Moving a release is a
 this file, and the normalizer re-maps everything when the pin reaches it.
 
 **Examples.** `examples/` holds one paper and one run: a table whose ingestion parse is a
-single mixed-sign analysis, and pondie's revision that splits it by sign and adds the null
-result the text states. The tests read them through every model, JSON Schema and layout, and
+single mixed-sign analysis, pondie's revision that splits it by sign and adds the null
+result the text states, and the study record for it, with evidence spans into the paper's
+text. `examples/records/invalid/` holds records both validators refuse: a definition list
+omitted, a value wrapped the old way, an evidence entry without a status or with a
+malformed path, a set without spans, a malformed `stable_id`. The tests read them through every model, JSON Schema and layout, and
 the checks must find nothing wrong with them. `examples/identifiers/` holds header
 identifiers for a preprint-only paper and for a published paper with a preprint DOI, and
 under `invalid/` two the models refuse: one without `publication_status`, one with a preprint
@@ -397,62 +343,26 @@ abstract names its provider, a copy names a preprint server exactly when it is o
 pydantic models do not evaluate rules, so a producer and a consumer of a parse validate it
 against `study_schema.jsonschema` at their boundary.
 
-**Storing coordinates.** The models say what a parse means, not how a corpus of them is
-kept. `study_schema.parquet` stores coordinate parses as three Parquet tables -- `parses`,
-`analyses`, `points` -- whose columns are derived from the generated models, so a schema change
-reaches them on regeneration and `read(write(parses)) == parses` holds (the tests check it).
-The points table uses NIMADS's names where they mean the same thing, and neurostore's `Point`
-columns for what NIMADS leaves out:
-
-| NIMADS / neurostore `Point` | `points.parquet` | `ParsedPoint` |
-|---|---|---|
-| `coordinates` [x, y, z] | `x`, `y`, `z` | `coordinates` |
-| `space` | `space` | `space` |
-| `values` [{kind, value}] | `values` [{kind, value, level, correction, kind_as_printed}] | `values` |
-| `subpeak` | `subpeak` | `is_subpeak` |
-| `cluster_size` | `cluster_size` | `cluster_size` |
-| `cluster_measurement_unit` | `cluster_measurement_unit` | `cluster_measure` |
-| `order` | `order` | position in `points` |
-| `analysis` | `analysis_key` | `ParsedAnalysis.key` |
-
-An analysis keeps NIMADS's `name` and `description`, and `analyses.point_count` is 0 for a
-null result, so null analyses can be counted without reading a point. Over 5,000 synthetic
-parses whose points are the real coordinates of NiMARE's Laird studyset (338,276 points,
-with generated rows, t values and labels), indented JSON took 285 MB, minified JSON with
-zstd 8.7 MB, and the Parquet tables 3.1 MB -- 9 bytes a point -- and reading every point's
-study, analysis and x, y, z takes 0.02 s. JSON stays the format files are handed over in;
-Parquet is for keeping and querying many of them.
-
 **Regenerating.** The generated files are committed, so installing the package needs no
 LinkML. After changing the YAML:
 
 ```bash
-pip install -e ".[generate,layouts,parquet,test]" jsonschema
+pip install -e ".[generate,test]" jsonschema
 python tools/generate_models.py           # rewrite src/study_schema/{models,jsonschema}
-python tools/generate_models.py --check   # what CI runs: fails if they are out of date
+python tools/generate_models.py --check   # fails if they are out of date
+python tools/validate_examples.py         # valid examples pass, examples/records/invalid fail
+linkml-lint -c .linkmllint.yaml --ignore-warnings src/study_schema/linkml/
 pytest
 ```
 
 ## Tests
 
-The generated package has its own suite here (`pytest`, above). Everything else that reads
-the schema—the extraction generator, the checks above, the
-extraction pipeline, and the modules that define what a record means (`schema_utils`,
-`text_index`, `table_parse`) — lives in
-[pondie](https://github.com/neurostuff/pondie), which carries this repository as a
-submodule and runs its own suite against it:
-
-```bash
-cd pondie && python3 -m pytest
-```
-
-The commands in this README are therefore run from a pondie checkout, and resolve the
-schema through `PONDIE_SCHEMA_DIR` or through the submodule. Point them at this checkout
-if it is not the submodule one:
-
-```bash
-PONDIE_SCHEMA_DIR=/path/to/study_schema python3 -m pondie.schema.checks.linkml
-```
+The schema tests itself: CI installs this package alone, with no consumer repository, and
+runs linkml-lint, the generated-file check, both validators over the examples, `pytest` and
+the docs build. `pytest` covers the generated models and JSON Schemas, the rule modules, the
+field-provenance marks, the priority inventory, the evidence paths and the required
+definition lists. A separate, non-blocking job runs pondie's schema-facing tests against
+the commit, as an early warning rather than a gate.
 
 The Label Studio review layer lives in the
 [ns-validate](https://github.com/neurostuff/ns-validate) repo, which reads the schema and
@@ -461,41 +371,19 @@ the priority inventory from here.
 
 ## Documents
 
+Everything under `docs/` is published to the documentation site. `docs/guides/` teaches the
+schema and how to fill a record, `docs/design/` holds the reasoning behind its shape,
+`docs/crosswalks/` compares it with other standards, and `docs/adr/` records each decision
+made during development, one file per decision ([how to add one](docs/adr/README.md)).
+
 | File | What it holds |
 |---|---|
-| [schema-tutorial.md](schema-tutorial.md) | The course: twelve chapters teaching the whole schema — what every entity is for, what each field holds and what it must not be confused with, the rules for filling a record, and the reasoning steps to take when a paper is ambiguous. Start here if you are new to the schema; the documents below are the references it teaches from |
-| [extraction-readme.md](extraction-readme.md) | Rules the schema cannot state: the gates that skip a paper, extraction conventions, validator invariants, mapper responsibilities, and known limits |
-| [extraction-deviations.yaml](src/study_schema/linkml/extraction-deviations.yaml) | Every way the extraction schema is not a projection of storage. Currently: pipeline provenance, and nothing else. Its trailing comment lists the six shapes the hand-written schema used to have, as candidates to re-test |
-| [storage-schema-design-notes.md](storage-schema-design-notes.md) | Why the storage schema is shaped the way it is |
-| [analysis-entities.md](analysis-entities.md) | What each entity around an analysis is called, what owns it, and what points at what: the three layers, a crosswalk from the words papers use, and the joins a synthesis reads a record back out through. Start here before representing-models.md |
-| [representing-models.md](representing-models.md) | How to put a reported analysis into the schema: which facts belong to the model and which to the contrast, where each class's job ends, and what to do when a paper does not divide things the way the schema does. Its YAML fragments and the worked records under `pondie/tests/fixtures/examples/` are checked on every test run |
-| [ars-crosswalk.md](ars-crosswalk.md) | Field-level comparison against CDISC's Analysis Results Standard — the closest peer this schema has, and so the main check on the model/contrast split. For design comparison, not an executable map |
-| [standards-crosswalk.md](standards-crosswalk.md) | The same reading against BIDS Stats Models and NIDM-Results — what each represents, where they are more expressive, and where this schema keeps something they cannot say. Companion to the ARS crosswalk and does not repeat it |
-
-# Ideation about LLM extraction workflow
-
-| LLM entity identification | Emit |
-|---|---|
-| `Group` | `local_id`, `name` |
-| `Task` | `local_id`, `name` |
-| `Acquisition` | `local_id`, `name` |
-| `Preprocessing` | `local_id`, `name` |
-| `StatisticalModel` | `local_id`, `name` |
-| `Assessment` | `local_id`, `name` |
-| `Region` | `local_id`, `name` |
-| `Predictor` | `local_id`, `name` |
-| `Condition` | `local_id`, `name` |
-
-
-independent parsing of tables.
-
-| LLM table parsing | Emit |
-|---|---|
-| `Analysis` | the coordinates and name of the analysis |
-
-
-## Notes
-
-Tasks can have multiple acquisitions, from either
-simultaneous recordings (EEG+fMRI) for a particular task,
-or from multiple sites/or the scanner changing during data collection. I am not representing the difference on purpose.
+| [schema-tutorial.md](docs/guides/schema-tutorial.md) | The course: twelve chapters teaching the whole schema — what every entity is for, what each field holds and what it must not be confused with, the rules for filling a record, and the reasoning steps to take when a paper is ambiguous. Start here if you are new to the schema; the documents below are the references it teaches from |
+| [extraction-readme.md](docs/guides/extraction-readme.md) | Rules the schema cannot state: the gates that skip a paper, extraction conventions, the evidence sidecar, validator invariants, ingestion's responsibilities, and known limits |
+| [storage-schema-design-notes.md](docs/design/storage-schema-design-notes.md) | Why the record schema is shaped the way it is |
+| [analysis-entities.md](docs/guides/analysis-entities.md) | What each entity around an analysis is called, what owns it, and what points at what: the three layers, a crosswalk from the words papers use, and the joins a synthesis reads a record back out through. Start here before representing-models.md |
+| [representing-models.md](docs/guides/representing-models.md) | How to put a reported analysis into the schema: which facts belong to the model and which to the contrast, where each class's job ends, and what to do when a paper does not divide things the way the schema does. Its YAML fragments and the worked records under `pondie/tests/fixtures/examples/` are checked on every test run |
+| [ars-crosswalk.md](docs/crosswalks/ars-crosswalk.md) | Field-level comparison against CDISC's Analysis Results Standard — the closest peer this schema has, and so the main check on the model/contrast split. For design comparison, not an executable map |
+| [standards-crosswalk.md](docs/crosswalks/standards-crosswalk.md) | The same reading against BIDS Stats Models and NIDM-Results — what each represents, where they are more expressive, and where this schema keeps something they cannot say. Companion to the ARS crosswalk and does not repeat it |
+| [llm-extraction-ideation.md](docs/design/llm-extraction-ideation.md) | Early notes on a two-pass extraction workflow, from before the current record |
+| [docs/adr/](docs/adr/README.md) | Architecture decision records: what was decided, why, and what it changed |

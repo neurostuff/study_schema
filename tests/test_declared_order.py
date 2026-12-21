@@ -18,7 +18,7 @@ def _documents(generator):
 
 def test_group_properties_follow_declared_order(generator):
     documents = {name: (view, doc) for name, view, doc in _documents(generator)}
-    view, document = documents["extraction-record"]
+    view, document = documents["study-record"]
     declared = [slot.name for slot in view.class_induced_slots("Group")]
     assert list(document["$defs"]["Group"]["properties"]) == declared
 

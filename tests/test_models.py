@@ -6,12 +6,12 @@ from pydantic import ValidationError
 from conftest import load
 from study_schema import jsonschema
 from study_schema.keys import analysis_key, key_for, normalize_name
-from study_schema.models import extraction, paper_parse, storage
+from study_schema.models import paper_parse, record
 from study_schema.models.paper_parse import CoordinateParse, ParsedPaper
 
 
 def test_models_carry_their_schema_version():
-    for module in (paper_parse, extraction, storage):
+    for module in (paper_parse, record):
         assert module.version.count(".") == 2
 
 
@@ -19,7 +19,7 @@ def test_examples_validate(example_paths):
     paper = ParsedPaper.model_validate(load(example_paths["parsed_paper"]))
     original = CoordinateParse.model_validate(load(example_paths["coordinate_parse"]))
     revision = CoordinateParse.model_validate(load(example_paths["revision"]))
-    extraction.Study.model_validate(load(example_paths["record"]))
+    record.Study.model_validate(load(example_paths["record"]))
     assert original.revision_of is None and revision.revision_of == original.parse_id
     assert paper.text_sha256 == original.text_sha256 == revision.text_sha256
 
@@ -99,7 +99,7 @@ def test_a_venue_names_its_source_and_only_a_fuzzy_match_has_a_score(example_pat
 
 def test_references_are_ids_not_nested_objects():
     # Group.arm is `inlined: false`: a record holds the arm's local_id.
-    assert extraction.Group.model_fields["arm"].annotation == (str | None)
+    assert record.Group.model_fields["arm"].annotation == (str | None)
 
 
 @pytest.mark.parametrize(
@@ -108,7 +108,7 @@ def test_references_are_ids_not_nested_objects():
         ("parsed-paper", "parsed_paper"),
         ("coordinate-parse", "coordinate_parse"),
         ("coordinate-parse", "revision"),
-        ("extraction-record", "record"),
+        ("study-record", "record"),
     ],
 )
 def test_json_schema_agrees(name, example, example_paths):

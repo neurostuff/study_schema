@@ -13,6 +13,7 @@ from __future__ import annotations
 import argparse
 import difflib
 import json
+import re
 import sys
 from dataclasses import dataclass
 from pathlib import Path
@@ -41,14 +42,9 @@ CONTRACTS = (
         },
     ),
     Contract(
-        module="extraction",
-        schema=linkml.EXTRACTION,
-        roots={"extraction-record": "Study"},
-    ),
-    Contract(
-        module="storage",
-        schema=linkml.STORAGE,
-        roots={"storage-study": "Study"},
+        module="record",
+        schema=linkml.RECORD,
+        roots={"study-record": "Study"},
     ),
 )
 
@@ -133,6 +129,67 @@ def _annotate_value_parents(document: dict, view) -> None:
             definition["x-parents"] = parents
 
 
+#: A list-typed field whose bounds pydanticgen put on the list rather than on its items.
+_BOUNDED_LIST = re.compile(
+    r"^(?P<head>\s+\w+: (?:Optional\[)?)list\[(?P<item>float|int)\](?P<tail>\]? = Field\(.*?)"
+    r"(?P<bounds>(?:, (?:ge|gt|le|lt)=[^,)]+)+)\)$",
+    re.MULTILINE,
+)
+
+
+def _bound_list_items(models: str) -> str:
+    """Move a multivalued slot's `minimum_value`/`maximum_value` onto its items.
+
+    pydanticgen writes `list[float] = Field(..., ge=0)`, which pydantic applies to the list
+    and fails on every non-empty value ("Unable to apply constraint 'ge'"). The JSON
+    Schema generator gets it right (`items: {minimum: 0}`); this makes the models agree.
+    """
+
+    def rewrite(match: re.Match) -> str:
+        bounds = match["bounds"].lstrip(", ")
+        return f"{match['head']}list[Annotated[{match['item']}, Field({bounds})]]{match['tail']})"
+
+    rewritten = _BOUNDED_LIST.sub(rewrite, models)
+    if rewritten != models and "Annotated" not in models.split("class ", 1)[0]:
+        rewritten = rewritten.replace("from typing import (\n", "from typing import (\n    Annotated,\n", 1)
+    return rewritten
+
+
+def _annotate_recommended(document: dict, view) -> None:
+    """Write each class's recommended slots, in induced order, as `x-recommended`.
+
+    A recommended slot is one a record answers with a value or with an evidence entry
+    stating `extraction_status: not_reported`; JSON Schema cannot say "or", so the list is
+    an annotation and `study_schema.jsonschema.unanswered` is the check.
+    """
+    for cls, definition in _class_definitions(document, view):
+        names = [slot.name for slot in view.class_induced_slots(cls) if slot.recommended]
+        if names:
+            definition["x-recommended"] = names
+
+
+def _empty_is_absent(document: dict) -> None:
+    """Make a rule's `value_presence` read `null` and `[]` as absent, as the models write them.
+
+    The generator renders ABSENT as `not required` and PRESENT as `required`, which test only
+    whether the key is there. The pydantic models write every unset field as `null` and
+    an empty list as `[]`, so a record a model wrote would break every ABSENT rule and pass
+    every PRESENT one by default. This rewrites each rule's postcondition so that ABSENT
+    means null or empty and PRESENT means a value that is neither.
+    """
+    for _, definition in document["$defs"].items():
+        for rule in definition.get("allOf", []):
+            then = rule.get("then")
+            if not then:
+                continue
+            properties = then.setdefault("properties", {})
+            absent = then.pop("not", {}).get("required", [])
+            for name in absent:
+                properties[name] = {"anyOf": [{"type": "null"}, {"maxItems": 0, "type": "array"}]}
+            for name in then.get("required", []):
+                properties[name] = {"minItems": 1, "not": {"type": "null"}}
+
+
 def _sort_keys(node, declared_order: bool = False):
     """Sort every object's keys, except a `properties` object, which keeps the generator's order."""
     if isinstance(node, list):
@@ -157,6 +214,7 @@ def render() -> dict[Path, str]:
         models = PydanticGenerator(
             view.schema, extra_fields="forbid", metadata_mode=None
         ).serialize()
+        models = _bound_list_items(models)
         out[PACKAGE / "models" / f"{contract.module}.py"] = _header(contract) + models
         for name, top in contract.roots.items():
             document = json.loads(
@@ -165,6 +223,8 @@ def render() -> dict[Path, str]:
             _annotate_references(document, view)
             _annotate_unique_keys(document, view)
             _annotate_value_parents(document, view)
+            _annotate_recommended(document, view)
+            _empty_is_absent(document)
             out[PACKAGE / "jsonschema" / f"{name}.schema.json"] = (
                 json.dumps(_sort_keys(document), indent=2, ensure_ascii=False) + "\n"
             )
