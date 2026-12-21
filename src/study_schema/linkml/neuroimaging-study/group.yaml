@@ -22,21 +22,20 @@ classes:
       - stable_id
     attributes:
       local_id:
-        in_subset: [mvp]
         range: string
         identifier: true
         required: true
       name:
-        in_subset: [mvp, model_extracted]
+        in_subset: [model_extracted]
         range: string
         required: true
         description: Study-local group label, for example healthy controls or patients with Parkinson disease.
       description:
-        in_subset: [mvp, model_extracted]
+        in_subset: [model_extracted]
         range: string
         description: Narrative definition of the group and its role in the study.
       species:
-        in_subset: [mvp, model_extracted]
+        in_subset: [model_extracted]
         any_of:
           - range: Species
           - range: string
@@ -44,7 +43,7 @@ classes:
         description: >-
           The species of this cohort.
       arm:
-        in_subset: [mvp, model_extracted]
+        in_subset: [model_extracted]
         range: Arm
         inlined: false
         description: >-
@@ -70,22 +69,22 @@ classes:
         minimum_value: 0
         description: Number enrolled after screening and before acquisition.
       acquired_count:
-        in_subset: [mvp, model_extracted]
+        in_subset: [model_extracted]
         range: integer
         minimum_value: 0
         description: Number for whom data were acquired or who were scanned.
       excluded_count:
-        in_subset: [mvp, model_extracted]
+        in_subset: [model_extracted]
         range: integer
         minimum_value: 0
         description: Number excluded after consent, enrollment, acquisition, and quality control.
       inclusion_criteria:
-        in_subset: [mvp, model_extracted]
+        in_subset: [model_extracted]
         range: string
         multivalued: true
         description: Eligibility requirements that a participant had to satisfy for membership in this group.
       exclusion_criteria:
-        in_subset: [mvp, model_extracted]
+        in_subset: [model_extracted]
         range: string
         multivalued: true
         description: Screening, imaging-safety, clinical, behavioral, or quality-control criteria causing 
@@ -102,32 +101,32 @@ classes:
           normalized date range; examples include January 2021 to June 2022,
           2018-2020, or autumn 2023.
       age_mean:
-        in_subset: [mvp, model_extracted]
+        in_subset: [model_extracted]
         range: float
         minimum_value: 0
         description: Mean participant age in the unit given by age_unit.
       age_standard_deviation:
-        in_subset: [mvp, model_extracted]
+        in_subset: [model_extracted]
         range: float
         minimum_value: 0
         description: Standard deviation of participant age in the unit given by age_unit.
       age_minimum:
-        in_subset: [mvp, model_extracted]
+        in_subset: [model_extracted]
         range: float
         minimum_value: 0
         description: Youngest age reported for the group.
       age_maximum:
-        in_subset: [mvp, model_extracted]
+        in_subset: [model_extracted]
         range: float
         minimum_value: 0
         description: Oldest age reported for the group.
       age_median:
-        in_subset: [mvp, model_extracted]
+        in_subset: [model_extracted]
         range: float
         minimum_value: 0
         description: Median participant age for the group.
       age_unit:
-        in_subset: [mvp, model_extracted]
+        in_subset: [model_extracted]
         range: string
         description: Unit used for age summaries, normally years but potentially months, weeks, or gestational
           weeks.
@@ -145,7 +144,7 @@ classes:
           neonatal and infant cohort wrong. `UNKNOWN` where the wording does not say --
           not `years`, because assuming the common case is what makes that error silent.
       sex_distribution:
-        in_subset: [mvp, model_extracted]
+        in_subset: [model_extracted]
         range: CategoryDistribution
         multivalued: true
         inlined_as_list: true
@@ -158,7 +157,7 @@ classes:
           entry for the absent sex with a count of zero. Read a demographics table row
           ("N female | 5") exactly as you would read the same fact in a sentence.
       gender_distribution:
-        in_subset: [mvp, model_extracted]
+        in_subset: [model_extracted]
         range: CategoryDistribution
         multivalued: true
         inlined_as_list: true
@@ -174,19 +173,19 @@ classes:
           Aggregate handedness distribution. Use one entry per reported category,
           such as right-handed, left-handed, or ambidextrous.
       race_distribution:
-        in_subset: [mvp, model_extracted]
+        in_subset: [model_extracted]
         range: CategoryDistribution
         multivalued: true
         inlined_as_list: true
         description: Aggregate racial distribution using the study-reported category labels.
       ethnicity_distribution:
-        in_subset: [mvp, model_extracted]
+        in_subset: [model_extracted]
         range: CategoryDistribution
         multivalued: true
         inlined_as_list: true
         description: Aggregate ethnic distribution using the study-reported category labels.
       is_healthy:
-        in_subset: [mvp, deterministic]
+        in_subset: [deterministic]
         range: boolean
         description: >-
           Whether this cohort is free of medical, neurological and psychiatric conditions.
@@ -204,7 +203,7 @@ classes:
           Derived rather than asked because the source's own wording does not settle it: the
           addiction and obesity literature says "healthy" to mean free of comorbidity.
       population_characteristics:
-        in_subset: [mvp, model_extracted]
+        in_subset: [model_extracted]
         range: string
         multivalued: true
         description: >-
@@ -238,7 +237,7 @@ classes:
           What was screened out is not a characteristic. "Excluding caffeine" in an exclusion
           list says nothing about caffeine use in the cohort.
       other_characteristics:
-        in_subset: [mvp, deterministic]
+        in_subset: [deterministic]
         range: string
         multivalued: true
         description: >-
@@ -264,7 +263,7 @@ classes:
           and a negated *exposure* is not ("no history of smoking" defines the control arm
           of a smoking study).
       medical_condition:
-        in_subset: [mvp, model_extracted]
+        in_subset: [model_extracted]
         range: string
         multivalued: true
         description: >-
@@ -272,7 +271,7 @@ classes:
           condition(s) defining or characterizing the group. List the primary diagnosis
           and all comorbidities.
       diagnostic_system:
-        in_subset: [mvp, model_extracted]
+        in_subset: [model_extracted]
         range: string
         description: >-
           Classification system and edition under which this group's `medical_condition` was
@@ -281,7 +280,7 @@ classes:
           administered to screen comorbidities, says nothing about the system used to diagnose
           the condition that defines the group.
       diagnostic_instrument:
-        in_subset: [mvp, model_extracted]
+        in_subset: [model_extracted]
         range: Assessment
         multivalued: true
         inlined: false
@@ -296,7 +295,7 @@ classes:
           sources reporting a diagnostic system but never the instrument applying it. Every
           entry must also appear in the study's `assessments`.
       clinical_characteristics:
-        in_subset: [mvp, model_extracted]
+        in_subset: [model_extracted]
         range: string
         description: >-
           Disease duration, severity, treatment status, or other clinically relevant summaries.
@@ -308,7 +307,7 @@ classes:
           The drugs or other agents this cohort was taking, as the source names them, one agent
           per entry. Names only.
       medication_status:
-        in_subset: [mvp, model_extracted]
+        in_subset: [model_extracted]
         range: string
         description: >-
           Whether the cohort was medicated, unmedicated, drug-naive, or withdrawn, and the on/off
@@ -323,7 +322,7 @@ classes:
         range: string
         description: Aggregate socioeconomic status and the instrument or proxy used to measure it.
       sample_source:
-        in_subset: [mvp, model_extracted]
+        in_subset: [model_extracted]
         range: SampleSource
         description: >-
           Where this group's participants came from. `recruited` when they were enrolled for
@@ -346,7 +345,7 @@ classes:
           overlapping samples has to distinguish a study that recruited freshly from one
           nobody checked, and an unfilled field cannot.
       sample_source_reference:
-        in_subset: [mvp, model_extracted]
+        in_subset: [model_extracted]
         range: string
         description: >-
           The dataset name, or the prior publication as the source cites it: an author-year
@@ -369,7 +368,7 @@ classes:
       when the source reports a quantitative distribution.
     attributes:
       category:
-        in_subset: [mvp, model_extracted]
+        in_subset: [model_extracted]
         range: string
         required: true
         description: >-
@@ -394,23 +393,23 @@ classes:
           Unset is not UNKNOWN. UNKNOWN says a normalizer read the wording and could not
           place it, which is a wording worth a rule; unset says none ran.
       count:
-        in_subset: [mvp, model_extracted]
+        in_subset: [model_extracted]
         range: integer
         minimum_value: 0
         description: Number of participants assigned to this category.
       percentage:
-        in_subset: [mvp, model_extracted]
+        in_subset: [model_extracted]
         range: float
         minimum_value: 0
         maximum_value: 100
         description: Percentage of the relevant group in this category.
       denominator:
-        in_subset: [mvp, model_extracted]
+        in_subset: [model_extracted]
         range: integer
         minimum_value: 0
         description: Number of participants used as the denominator for the percentage.
       reporting_framework:
-        in_subset: [mvp, model_extracted]
+        in_subset: [model_extracted]
         range: string
         description: >-
           The classification system the study used for these categories, in its own
@@ -513,37 +512,37 @@ enums:
         description: A temperament or personality disposition (behavioral inhibition, neuroticism, hypomanic personality, schizotypy).
 
   SampleSource:
-    in_subset: [mvp, model_extracted]
+    in_subset: [model_extracted]
     description: >-
       Where a participant group came from. Closed, because the three cases carry different
       consequences for pooling and a fourth would be a judgement rather than a source.
     permissible_values:
       recruited:
-        in_subset: [mvp, model_extracted]
+        in_subset: [model_extracted]
         description: Enrolled for this study, with no other source stated.
       public_dataset:
-        in_subset: [mvp, model_extracted]
+        in_subset: [model_extracted]
         description: Drawn from a named public or consortium dataset.
       previously_reported:
-        in_subset: [mvp, model_extracted]
+        in_subset: [model_extracted]
         description: >-
           The same or an overlapping sample was already reported in another publication.
 
   Species:
-    in_subset: [mvp, model_extracted]
+    in_subset: [model_extracted]
     description: >-
       Species of a participant cohort. The listed values are the ones neuroimaging uses often;
       open vocabulary, so write the source's own wording in the field for anything else.
     permissible_values:
       human:
-        in_subset: [mvp, model_extracted]
+        in_subset: [model_extracted]
       macaque:
-        in_subset: [mvp, model_extracted]
+        in_subset: [model_extracted]
       marmoset:
-        in_subset: [mvp, model_extracted]
+        in_subset: [model_extracted]
       baboon:
-        in_subset: [mvp, model_extracted]
+        in_subset: [model_extracted]
       rat:
-        in_subset: [mvp, model_extracted]
+        in_subset: [model_extracted]
       mouse:
-        in_subset: [mvp, model_extracted]
+        in_subset: [model_extracted]

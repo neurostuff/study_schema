@@ -28,5 +28,5 @@ NNNN** or **Rejected**. *Decided by* names who made the call.
 | [0004](0004-definition-lists-required.md) | Root definition lists are required, `[]` allowed | Accepted |
 | [0005](0005-recommended-slots.md) | Facts a paper may not state are recommended, not required | Accepted |
 | [0006](0006-absent-means-null-or-empty.md) | Schema rules read `null` and `[]` as absent | Proposed |
-| [0007](0007-subsets-are-marks.md) | Subsets are marks only | Accepted |
+| [0007](0007-subsets-are-marks.md) | No `mvp` subset; the provenance subsets are marks only | Accepted |
 | [0008](0008-what-the-package-keeps.md) | The package keeps its helper modules and the priorities file | Accepted |

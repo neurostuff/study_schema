@@ -24,12 +24,11 @@ classes:
       - stable_id
     attributes:
       local_id:
-        in_subset: [mvp]
         range: string
         identifier: true
         required: true
       acquisition_type:
-        in_subset: [mvp, deterministic]
+        in_subset: [deterministic]
         range: string
         designates_type: true
         required: true
@@ -37,7 +36,7 @@ classes:
           The concrete subclass this record instantiates. Derived by the pipeline from the
           modality value's `instantiates`, never extracted.
       modality:
-        in_subset: [mvp, model_extracted]
+        in_subset: [model_extracted]
         any_of:
           - range: Modality
           - range: string
@@ -52,7 +51,7 @@ classes:
           base class until normalization maps the wording back on -- which is why `acquisition_type` is
           derived rather than extracted, and why an unmapped modality is worth reporting.
       acquisition_duration_seconds:
-        in_subset: [mvp, model_extracted]
+        in_subset: [model_extracted]
         range: float
         minimum_value: 0
         description: Total usable acquisition or recording duration in seconds. Useful for filtering studies
@@ -67,7 +66,7 @@ classes:
           identifier. Acquisitions made on one machine reference one record; a second
           record asserts the study used a second machine.
       brain_coverage:
-        in_subset: [mvp, model_extracted]
+        in_subset: [model_extracted]
         range: BrainCoverage
         description: >-
           How much of the brain the acquired volume contained. This is the extent the
@@ -96,12 +95,12 @@ classes:
       coordinate- or image-based meta-analysis.
     attributes:
       magnetic_field_strength_tesla:
-        in_subset: [mvp, model_extracted]
+        in_subset: [model_extracted]
         range: float
         minimum_value: 0
         description: Nominal static magnetic field strength in tesla.
       pulse_sequence_type:
-        in_subset: [mvp, model_extracted]
+        in_subset: [model_extracted]
         range: string
         description: General pulse sequence family, such as EPI, MPRAGE, SPGR, or spin echo.
       mr_acquisition_type:
@@ -110,12 +109,12 @@ classes:
         description: Acquisition dimensionality, such as 2D or 3D; useful for distinguishing protocols with 
           materially different spatial sampling.
       repetition_time_seconds:
-        in_subset: [mvp, model_extracted]
+        in_subset: [model_extracted]
         range: float
         minimum_value: 0
         description: Time between the start of successive acquired volumes, in seconds.
       echo_time_seconds:
-        in_subset: [mvp, model_extracted]
+        in_subset: [model_extracted]
         range: float
         multivalued: true
         minimum_value: 0
@@ -123,14 +122,14 @@ classes:
           Echo time in seconds, as a list of one value per echo. A multi-echo sequence has
           several; a single-echo one has a list of length one.
       acquisition_voxel_size_mm:
-        in_subset: [mvp, model_extracted]
+        in_subset: [model_extracted]
         range: float
         multivalued: true
         minimum_value: 0
         description: Original acquisition voxel size [x, y, z] in millimeters, before interpolation or 
           resampling.
       number_of_volumes:
-        in_subset: [mvp, model_extracted]
+        in_subset: [model_extracted]
         range: integer
         minimum_value: 0
         description: Number of acquired volumes contributing to the recording, when reported; a proxy for scan
@@ -142,24 +141,24 @@ classes:
       source-localized coordinate or image-based meta-analyses.
     attributes:
       sampling_frequency_hz:
-        in_subset: [mvp, model_extracted]
+        in_subset: [model_extracted]
         range: float
         minimum_value: 0
         description: Sampling frequency of the recording in hertz.
       eeg_reference:
-        in_subset: [mvp, model_extracted]
+        in_subset: [model_extracted]
         range: string
         description: Reference scheme and location used for the raw recording.
       eeg_placement_scheme:
-        in_subset: [mvp, model_extracted]
+        in_subset: [model_extracted]
         range: string
         description: Electrode placement system, such as the 10-20 or 10-10 system.
       recording_type:
-        in_subset: [mvp, model_extracted]
+        in_subset: [model_extracted]
         range: string
         description: Recording organization, such as continuous, discontinuous, or epoched.
       eeg_channel_count:
-        in_subset: [mvp, model_extracted]
+        in_subset: [model_extracted]
         range: integer
         minimum_value: 0
         description: Number of simultaneously recorded EEG channels.
@@ -170,16 +169,16 @@ classes:
       comparability, and so can support study filtering or moderator analyses.
     attributes:
       sampling_frequency_hz:
-        in_subset: [mvp, model_extracted]
+        in_subset: [model_extracted]
         range: float
         minimum_value: 0
         description: Sampling frequency of the fNIRS data in hertz.
       nirs_system_type:
-        in_subset: [mvp, model_extracted]
+        in_subset: [model_extracted]
         range: string
         description: Instrument principle, such as continuous-wave, frequency-domain, or time-domain NIRS.
       nirs_channel_count:
-        in_subset: [mvp, model_extracted]
+        in_subset: [model_extracted]
         range: integer
         minimum_value: 0
         description: Total number of NIRS channels, including short-separation channels.
@@ -201,12 +200,12 @@ classes:
         minimum_value: 0
         description: Reported source-detector separations in millimeters.
       nirs_placement_scheme:
-        in_subset: [mvp, model_extracted]
+        in_subset: [model_extracted]
         range: string
         multivalued: true
         description: Standard placement system or listed optode positions, such as 10-20, Cz, or Pz.
       recorded_signal_types:
-        in_subset: [mvp, model_extracted]
+        in_subset: [model_extracted]
         range: string
         multivalued: true
         description: >-
@@ -219,15 +218,15 @@ classes:
       and so are likely to be useful for study selection, subgrouping, or image harmonization.
     attributes:
       image_units:
-        in_subset: [mvp, model_extracted]
+        in_subset: [model_extracted]
         range: string
         description: Units encoded in the PET image, such as Bq/mL or SUV.
       tracer_name:
-        in_subset: [mvp, model_extracted]
+        in_subset: [model_extracted]
         range: string
         description: Name of the injected tracer compound.
       tracer_radionuclide:
-        in_subset: [mvp, model_extracted]
+        in_subset: [model_extracted]
         range: string
         description: Radioisotope labeling the tracer, such as C11, F18, or O15.
       mode_of_administration:
@@ -239,18 +238,18 @@ classes:
         range: string
         description: Whether the analyzed PET data were acquired or summarized as a static or dynamic scan.
       uptake_time_seconds:
-        in_subset: [mvp, model_extracted]
+        in_subset: [model_extracted]
         range: float
         minimum_value: 0
         description: Interval from tracer administration to the start of the analyzed scan window, in seconds.
       reconstructed_voxel_size_mm:
-        in_subset: [mvp, model_extracted]
+        in_subset: [model_extracted]
         range: float
         multivalued: true
         minimum_value: 0
         description: Reconstructed PET voxel size [x, y, z] in millimeters.
       spatial_resolution_mm:
-        in_subset: [mvp, model_extracted]
+        in_subset: [model_extracted]
         range: float
         multivalued: true
         minimum_value: 0
@@ -265,14 +264,14 @@ classes:
       belongs on that sibling class instead.
     attributes:
       modality_label:
-        in_subset: [mvp, model_extracted]
+        in_subset: [model_extracted]
         range: string
         required: true
         description: >-
           The source's own name for the modality or recording technique, verbatim. Always
           populated, since the Modality vocabulary is coarser than what a source reports.
       reason_no_modality_class_used:
-        in_subset: [mvp, model_extracted]
+        in_subset: [model_extracted]
         range: string
         description: >-
           Why this is not an MRI, EEG, FNIRS, or PET record.
@@ -312,7 +311,7 @@ classes:
 enums:
 
   BrainCoverage:
-    in_subset: [mvp, model_extracted]
+    in_subset: [model_extracted]
     description: >-
       Extent of the brain contained in an acquired volume. Two values, because the useful
       question downstream is binary -- could a focus have been reported from anywhere in
@@ -320,16 +319,15 @@ enums:
       enumerate.
     permissible_values:
       whole_brain:
-        in_subset: [mvp, model_extracted]
+        in_subset: [model_extracted]
         description: The acquisition covered the whole brain or whole head.
       partial:
-        in_subset: [mvp, model_extracted]
+        in_subset: [model_extracted]
         description: >-
           The field of view or slice prescription left part of the brain outside the
           acquired volume -- a clipped cerebellum or vertex, or a deliberately limited slab.
 
   Modality:
-    in_subset: [mvp]
     description: >-
       Imaging or recording modality of one Acquisition, and through `instantiates` the
       class in this module holding that modality's parameters. fMRI, sMRI, dMRI, MRS, and
@@ -341,77 +339,63 @@ enums:
       for the coarser value can include its refinements.
     permissible_values:
       fMRI:
-        in_subset: [mvp]
         is_a: MRI
         instantiates: [neurostudy:MRI]
         description: Functional MRI, whether BOLD, ASL perfusion, or cerebral blood volume weighted.
       sMRI:
-        in_subset: [mvp]
         is_a: MRI
         instantiates: [neurostudy:MRI]
         description: >-
           Structural MRI, such as a T1- or T2-weighted anatomical scan, used for morphometry or as a
           coregistration target.
       dMRI:
-        in_subset: [mvp]
         is_a: MRI
         instantiates: [neurostudy:MRI]
         description: Diffusion-weighted MRI, including DTI and DWI.
       MRS:
-        in_subset: [mvp]
         is_a: MRI
         instantiates: [neurostudy:MRI]
         description: >-
           Magnetic resonance spectroscopy, such as 1H or 31P MRS, measuring metabolite
           concentrations rather than an image.
       MRI:
-        in_subset: [mvp]
         instantiates: [neurostudy:MRI]
         description: >-
           An MRI acquisition whose functional, structural, diffusion, or spectroscopy role the source does not make
           clear. Use a more specific value whenever the source supports one.
       EEG:
-        in_subset: [mvp]
         instantiates: [neurostudy:EEG]
         description: Scalp electroencephalography.
       iEEG:
-        in_subset: [mvp]
         is_a: other
         instantiates: [neurostudy:OtherModality]
         description: >-
           Intracranial electrophysiology: electrocorticography (ECoG), stereo-EEG, depth
           electrodes, local field potentials, and single or multi-unit recordings.
       fNIRS:
-        in_subset: [mvp]
         instantiates: [neurostudy:FNIRS]
         description: Functional near-infrared spectroscopy.
       PET:
-        in_subset: [mvp]
         instantiates: [neurostudy:PET]
         description: Positron emission tomography.
       MEG:
-        in_subset: [mvp]
         instantiates: [neurostudy:OtherModality]
         description: >-
           Magnetoencephalography. A first-class value with no compact class of its own.
       SPECT:
-        in_subset: [mvp]
         instantiates: [neurostudy:OtherModality]
         description: Single-photon emission computed tomography.
       CT:
-        in_subset: [mvp]
         is_a: other
         instantiates: [neurostudy:OtherModality]
         description: X-ray computed tomography, including cone-beam and micro-CT.
       physiological:
-        in_subset: [mvp]
         is_a: other
         instantiates: [neurostudy:OtherModality]
         description: >-
           A peripheral physiological recording analysed on its own: EMG, ECG, electrodermal
           activity, eye tracking or pupillometry, pulse, respiration, or body movement.
       other:
-        in_subset: [mvp]
         instantiates: [neurostudy:OtherModality]
         description: >-
           A modality none of the above names, such as ultrasound. OtherModality holds both its label and its

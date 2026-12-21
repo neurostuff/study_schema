@@ -39,32 +39,31 @@ classes:
       - stable_id
     attributes:
       local_id:
-        in_subset: [mvp]
         range: string
         identifier: true
         required: true
         description: Stable identifier for the study record, such as a DOI-based or repository-local 
           identifier.
       bibliography:
-        in_subset: [mvp, deterministic]
+        in_subset: [deterministic]
         range: Bibliography
         inlined: true
         description: >-
           The paper's bibliographic facts, the parsed paper's `Bibliography` unchanged:
           title, authors, journal, year, abstract, PubMed types, the paper's licence.
       identifiers:
-        in_subset: [mvp, deterministic]
+        in_subset: [deterministic]
         range: ArticleIdentifiers
         inlined: true
         description: >-
           Every identifier known for the paper, the parsed paper's header identifiers
           unchanged.
       description:
-        in_subset: [mvp, model_extracted]
+        in_subset: [model_extracted]
         range: string
         description: Brief free-text summary of the study aims and scope.
       hypothesis:
-        in_subset: [mvp, model_extracted]
+        in_subset: [model_extracted]
         range: string
         multivalued: true
         description: >-
@@ -85,7 +84,7 @@ classes:
           quote that clause, which is still the study's account of what it predicted rather
           than `Analysis.interpretations`, the source's account of what it found.
       design:
-        in_subset: [mvp, model_extracted]
+        in_subset: [model_extracted]
         range: StudyDesign
         inlined: true
         description: >-
@@ -93,14 +92,14 @@ classes:
           were assigned to, and the occasions data were collected on. The narrative design
           description is this record's own `description`.
       groups:
-        in_subset: [mvp, model_extracted]
+        in_subset: [model_extracted]
         range: Group
         multivalued: true
         inlined_as_list: true
         required: true
         description: Participant or demographic groups.
       tasks:
-        in_subset: [mvp, model_extracted]
+        in_subset: [model_extracted]
         range: Task
         multivalued: true
         inlined_as_list: true
@@ -110,14 +109,14 @@ classes:
           participant paradigms associated with study acquisitions. Each holds the
           conditions it was made of.
       assessments:
-        in_subset: [mvp, model_extracted]
+        in_subset: [model_extracted]
         range: Assessment
         multivalued: true
         inlined_as_list: true
         required: true
         description: Measures of participants that were taken independently of an acquisition.
       regions:
-        in_subset: [mvp, model_extracted]
+        in_subset: [model_extracted]
         range: Region
         multivalued: true
         inlined_as_list: true
@@ -137,7 +136,7 @@ classes:
           The scanners, amplifiers, or recording systems the study collected data on.
           Declared here once and referenced by identifier.
       acquisitions:
-        in_subset: [mvp, model_extracted]
+        in_subset: [model_extracted]
         range: Acquisition
         multivalued: true
         inlined_as_list: true
@@ -151,7 +150,7 @@ classes:
         required: true
         description: Preprocessing pipelines applied before statistical analysis.
       model_estimations:
-        in_subset: [mvp, model_extracted]
+        in_subset: [model_extracted]
         range: ModelEstimation
         multivalued: true
         inlined_as_list: true
@@ -167,7 +166,7 @@ classes:
           Thresholding and correction schemes used by one or more analyses. Declared here
           once and referenced by identifier.
       measures:
-        in_subset: [mvp, model_extracted]
+        in_subset: [model_extracted]
         range: Measure
         multivalued: true
         inlined_as_list: true
@@ -176,7 +175,7 @@ classes:
           The scientific quantities the study measured, used by one or more analyses.
           Declared here once and referenced by identifier.
       analyses:
-        in_subset: [mvp, model_extracted]
+        in_subset: [model_extracted]
         range: Analysis
         multivalued: true
         inlined_as_list: true
@@ -186,7 +185,7 @@ classes:
           coordinates. Whether an empty list means the paper reports none is
           `result_reporting`'s to say, not the list's.
       result_reporting:
-        in_subset: [mvp, model_extracted]
+        in_subset: [model_extracted]
         range: ResultReporting
         description: >-
           Whether the paper reports inferential analyses of its own. An empty `analyses` list
@@ -197,20 +196,20 @@ classes:
           Says nothing about whether the analyses found anything; that is each
           `Analysis.outcome`, summarised in `outcome_summary`.
       outcome_summary:
-        in_subset: [mvp, deterministic]
+        in_subset: [deterministic]
         range: OutcomeSummary
         description: >-
           What the study's analyses found, taken together: derived from `result_reporting`
           and the `Analysis.outcome` of every result analysis, so a study whose every analysis is null can be found
           and described as such rather than vanishing with its missing coordinates.
       tables:
-        in_subset: [mvp, model_extracted]
+        in_subset: [model_extracted]
         range: Table
         multivalued: true
         inlined_as_list: true
         description: Publication tables from which results or analysis metadata were extracted.
       coordinate_sets:
-        in_subset: [mvp, model_extracted]
+        in_subset: [model_extracted]
         range: CoordinateSet
         multivalued: true
         inlined_as_list: true
@@ -239,46 +238,46 @@ classes:
 enums:
 
   ResultReporting:
-    in_subset: [mvp, model_extracted]
+    in_subset: [model_extracted]
     description: Whether a paper reports inferential analyses of its own.
     permissible_values:
       analyses_reported:
-        in_subset: [mvp, model_extracted]
+        in_subset: [model_extracted]
         description: >-
           The paper reports at least one inferential test of its own. `analyses` lists them,
           null and coordinate-free ones included.
       no_analyses_reported:
-        in_subset: [mvp, model_extracted]
+        in_subset: [model_extracted]
         description: >-
           The paper reports no inferential test of its own: a methods, protocol, data, or
           purely descriptive paper, a review, a commentary. `analyses` is empty by assertion.
       analyses_reported_elsewhere:
-        in_subset: [mvp, model_extracted]
+        in_subset: [model_extracted]
         description: >-
           The paper's tests exist but are not in the text read: deferred to a companion
           paper, or to a supplement that was not available. `analyses` lists only what the
           text itself reports.
 
   OutcomeSummary:
-    in_subset: [mvp, deterministic]
+    in_subset: [deterministic]
     description: What a study's analyses found, taken together.
     permissible_values:
       some_significant_effects:
-        in_subset: [mvp, deterministic]
+        in_subset: [deterministic]
         description: >-
           At least one analysis has `outcome: significant_effect`.
       only_null_effects:
-        in_subset: [mvp, deterministic]
+        in_subset: [deterministic]
         description: >-
           Every analysis has `outcome: no_significant_effect`. The study tested and found
           nothing; it has no coordinates for that reason, not for want of extraction.
       no_analyses:
-        in_subset: [mvp, deterministic]
+        in_subset: [deterministic]
         description: >-
           `result_reporting` is `no_analyses_reported` or `analyses_reported_elsewhere`, and
           `analyses` is empty.
       undetermined:
-        in_subset: [mvp, deterministic]
+        in_subset: [deterministic]
         description: >-
           No analysis reports a significant effect and at least one outcome was not reported,
           or `result_reporting` was not reported.

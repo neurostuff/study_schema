@@ -23,13 +23,12 @@ classes:
       - stable_id
     attributes:
       local_id:
-        in_subset: [mvp]
         range: string
         identifier: true
         required: true
         description: Stable identifier.
       name:
-        in_subset: [mvp, model_extracted]
+        in_subset: [model_extracted]
         range: string
         required: true
         description: >-
@@ -37,7 +36,7 @@ classes:
           Its own words: normalization to an anatomical vocabulary happens downstream and
           needs the original to map from.
       definition_method:
-        in_subset: [mvp, model_extracted]
+        in_subset: [model_extracted]
         any_of:
           - range: RegionDefinition
           - range: string
@@ -108,59 +107,59 @@ classes:
 enums:
 
   RegionDefinition:
-    in_subset: [mvp, model_extracted]
+    in_subset: [model_extracted]
     description: >-
       How a region was delimited, which records independence: a region drawn from the study's
       own prior contrast is not independent of an effect tested inside it. Open vocabulary:
       write the source's own wording in the field when nothing here fits.
     permissible_values:
       atlas:
-        in_subset: [mvp, model_extracted]
+        in_subset: [model_extracted]
         description: An atlas or parcellation.
       prior_literature:
-        in_subset: [mvp, model_extracted]
+        in_subset: [model_extracted]
         description: Coordinates or regions taken from previously published work.
       anatomical_a_priori:
-        in_subset: [mvp, model_extracted]
+        in_subset: [model_extracted]
         description: Anatomically defined regions specified in advance.
       functional_localizer:
-        in_subset: [mvp, model_extracted]
+        in_subset: [model_extracted]
         description: A separate localizer scan or run.
       same_study_analysis:
-        in_subset: [mvp, model_extracted]
+        in_subset: [model_extracted]
         description: >-
           Defined from another analysis in the same study, so not independent of an effect
           reported inside it. That analysis names the region in `defines_regions`, which is
           what makes the circularity checkable rather than asserted.
 
   RegionType:
-    in_subset: [mvp, model_extracted]
+    in_subset: [model_extracted]
     description: >-
       What kind of thing a region is. Open vocabulary: write the source's own wording in the
       field when nothing here fits.
     permissible_values:
       anatomical:
-        in_subset: [mvp, model_extracted]
+        in_subset: [model_extracted]
         description: A named anatomical structure, such as the left amygdala.
       atlas_parcel:
-        in_subset: [mvp, model_extracted]
+        in_subset: [model_extracted]
         description: One parcel of a parcellation, a unit of an atlas rather than a structure.
       network:
-        in_subset: [mvp, model_extracted]
+        in_subset: [model_extracted]
         description: >-
           A distributed network treated as one region, such as the salience network. Not a
           structure, and not poolable with one.
       coordinate_sphere:
-        in_subset: [mvp, model_extracted]
+        in_subset: [model_extracted]
         description: A sphere or box around a coordinate, whose geometry `description` records.
       voxel:
-        in_subset: [mvp, model_extracted]
+        in_subset: [model_extracted]
         description: >-
           A single voxel or coordinate taken as the region, with no surrounding volume -- a
           peak voxel, a seed voxel. A sphere or box around the coordinate is
           `coordinate_sphere`.
       functional_cluster:
-        in_subset: [mvp, model_extracted]
+        in_subset: [model_extracted]
         description: >-
           A cluster taken from a statistical map. Whether it was this study's is
           `definition_method`, which is where the independence claim lives.

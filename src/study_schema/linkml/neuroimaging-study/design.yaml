@@ -23,14 +23,14 @@ classes:
       The arms and timepoints it holds are referenced by identifier from Condition and Group.
     attributes:
       description:
-        in_subset: [mvp, model_extracted]
+        in_subset: [model_extracted]
         range: string
         description: >-
           Overall study design in narrative form, including observational or interventional
           status, cross-sectional or longitudinal structure, allocation, and blinding when
           applicable.
       allocation:
-        in_subset: [mvp, model_extracted]
+        in_subset: [model_extracted]
         any_of:
           - range: Allocation
           - range: string
@@ -45,7 +45,7 @@ classes:
           it answers a different question than the one asked. This slot is the only record
           of whether anything was administered at all.
       assignment_structure:
-        in_subset: [mvp, model_extracted]
+        in_subset: [model_extracted]
         any_of:
           - range: AssignmentStructure
           - range: string
@@ -62,7 +62,7 @@ classes:
           - range: string
         description: Who was kept unaware of the assignment.
       arms:
-        in_subset: [mvp, model_extracted]
+        in_subset: [model_extracted]
         range: Arm
         multivalued: true
         inlined_as_list: true
@@ -70,7 +70,7 @@ classes:
           The arms of the study, active and comparator alike. Every reference to an Arm
           elsewhere is by identifier, so this list holds the records themselves.
       timepoints:
-        in_subset: [mvp, model_extracted]
+        in_subset: [model_extracted]
         range: Timepoint
         multivalued: true
         inlined_as_list: true
@@ -84,12 +84,11 @@ classes:
       - stable_id
     attributes:
       local_id:
-        in_subset: [mvp]
         range: string
         identifier: true
         required: true
       name:
-        in_subset: [mvp, model_extracted]
+        in_subset: [model_extracted]
         range: string
         required: true
         description: Short arm label as the source states it, for example methylphenidate, sham tDCS, waitlist.
@@ -98,7 +97,7 @@ classes:
         range: string
         description: Complete definition of what this arm received.
       arm_kind:
-        in_subset: [mvp, model_extracted]
+        in_subset: [model_extracted]
         any_of:
           - range: ArmKind
           - range: string
@@ -122,19 +121,18 @@ classes:
       - stable_id
     attributes:
       local_id:
-        in_subset: [mvp]
         range: string
         identifier: true
         required: true
       name:
-        in_subset: [mvp, model_extracted]
+        in_subset: [model_extracted]
         range: string
         required: true
         description: >-
           Short occasion label as the source states it, for example baseline,
           post-treatment, six-month follow-up.
       relation_to_intervention:
-        in_subset: [mvp, model_extracted]
+        in_subset: [model_extracted]
         any_of:
           - range: TimepointRelation
           - range: string
@@ -144,7 +142,7 @@ classes:
           source does not place has it unset, with an evidence entry stating
           `extraction_status: not_reported`.
       order:
-        in_subset: [mvp, model_extracted]
+        in_subset: [model_extracted]
         range: integer
         minimum_value: 1
         description: >-
@@ -162,16 +160,16 @@ classes:
 enums:
 
   Allocation:
-    in_subset: [mvp, model_extracted]
+    in_subset: [model_extracted]
     description: >-
       How participants came to be in the arm they were in.
       Open vocabulary: write the source's own wording in the field when nothing here fits.
     permissible_values:
       randomized:
-        in_subset: [mvp, model_extracted]
+        in_subset: [model_extracted]
         description: Participants were assigned to arms by a random or quasi-random procedure.
       non_randomized:
-        in_subset: [mvp, model_extracted]
+        in_subset: [model_extracted]
         description: >-
           Participants were assigned to arms by some deliberate non-random procedure, such as
           clinician choice or self-selection. Something was still administered; only the
@@ -182,18 +180,18 @@ enums:
           `not_applicable` here and `observational_cohorts` for its
           `assignment_structure`.
       single_arm:
-        in_subset: [mvp, model_extracted]
+        in_subset: [model_extracted]
         description: >-
           Every participant received the same thing, so there was nothing to allocate. An
           open-label pre-post drug study is single-arm.
       not_applicable:
-        in_subset: [mvp, model_extracted]
+        in_subset: [model_extracted]
         description: >-
           Nothing was administered, so allocation does not apply. An observational
           cross-sectional study takes this value.
 
   AssignmentStructure:
-    in_subset: [mvp, model_extracted]
+    in_subset: [model_extracted]
     description: >-
       How the cohorts a study compares came about. Open vocabulary: write the source's own
       wording in the field when nothing here fits.
@@ -204,7 +202,7 @@ enums:
       it, and it has no arms.
     permissible_values:
       observational_cohorts:
-        in_subset: [mvp, model_extracted]
+        in_subset: [model_extracted]
         description: >-
           Two or more cohorts that were **not assigned to anything**: they differ by a
           characteristic the participants already had -- a diagnosis, an exposure, an age
@@ -229,7 +227,7 @@ enums:
           two cohorts under two portion sizes, or men against women across a stress
           manipulation, is a mixed design and this field records the within-subject half.
       parallel:
-        in_subset: [mvp, model_extracted]
+        in_subset: [model_extracted]
         description: >-
           Each arm is a separate cohort, and no participant is in more than one, so the
           allocation is a property of a Group: set `Group.arm`.
@@ -239,19 +237,19 @@ enums:
           `observational_cohorts`; this value asserts an allocation, and asserting one that
           never happened is the error it is easiest to make here.
       crossover:
-        in_subset: [mvp, model_extracted]
+        in_subset: [model_extracted]
         description: >-
           Every participant passes through several arms, in an order that was randomized or
           counterbalanced. No cohort was allocated to one arm, so `Group.arm` stays empty and
           the arms reach an analysis as levels of a model term, named in `FactorLevel.arms`.
       within_subject:
-        in_subset: [mvp, model_extracted]
+        in_subset: [model_extracted]
         description: >-
           Every participant is measured on several occasions around one intervention, with no
           randomized order of arms to cross over. A single-arm pre-post design is this rather
           than a crossover.
       single_group:
-        in_subset: [mvp, model_extracted]
+        in_subset: [model_extracted]
         description: >-
           One cohort measured **once**, with no arms and no repeated occasions to
           structure. Both halves are required: two or more cohorts that were never assigned
@@ -281,7 +279,7 @@ enums:
         description: Nothing was administered, so there was no assignment to be blind to.
 
   ArmKind:
-    in_subset: [mvp, model_extracted]
+    in_subset: [model_extracted]
     description: >-
       What class of thing an arm received. Spans both the manipulation and the thing it was
       compared against, both being arms here: a drug against an active comparator is a
@@ -289,38 +287,38 @@ enums:
       Open vocabulary: write the source's own wording in the field when nothing here fits.
     permissible_values:
       pharmacological:
-        in_subset: [mvp, model_extracted]
+        in_subset: [model_extracted]
         description: >-
           An administered drug or other agent. The agent's name belongs in `agent`; dose,
           route and schedule are not recorded.
       stimulation:
-        in_subset: [mvp, model_extracted]
+        in_subset: [model_extracted]
         description: Applied brain stimulation -- TMS, tDCS, tACS, deep brain stimulation.
       behavioural_intervention:
-        in_subset: [mvp, model_extracted]
+        in_subset: [model_extracted]
         description: >-
           A training (includes exercise), therapy, or education programme delivered to participants,
           such as a course of CBT or a meditation programme.
       placebo:
-        in_subset: [mvp, model_extracted]
+        in_subset: [model_extracted]
         description: An inert comparator presented as the intervention -- a placebo pill, saline, a vehicle.
       sham:
-        in_subset: [mvp, model_extracted]
+        in_subset: [model_extracted]
         description: A stimulation or procedure comparator delivered without the active component.
       active_comparator:
-        in_subset: [mvp, model_extracted]
+        in_subset: [model_extracted]
         description: A second active intervention the first was compared against, rather than an inert one.
       usual_care:
-        in_subset: [mvp, model_extracted]
+        in_subset: [model_extracted]
         description: The care participants would have received anyway, as the comparator arm.
       no_intervention:
-        in_subset: [mvp, model_extracted]
+        in_subset: [model_extracted]
         description: >-
           A waitlist or untreated comparator arm receiving nothing. Distinct from a rest or
           fixation Condition, which is a scanner state rather than an arm.
 
   TimepointRelation:
-    in_subset: [mvp, model_extracted]
+    in_subset: [model_extracted]
     description: >-
       Where an occasion sits relative to the intervention. Directional terms over these
       values mark an analysis as a within-person change rather than a cross-sectional
@@ -328,26 +326,26 @@ enums:
       here fits.
     permissible_values:
       pre_intervention:
-        in_subset: [mvp, model_extracted]
+        in_subset: [model_extracted]
         description: Before the intervention was delivered -- a baseline or pre-treatment occasion.
       during_intervention:
-        in_subset: [mvp, model_extracted]
+        in_subset: [model_extracted]
         description: >-
           While the intervention was in effect, including a scan under an acute drug
           challenge or during a stimulation train.
       post_intervention:
-        in_subset: [mvp, model_extracted]
+        in_subset: [model_extracted]
         description: >-
           After the intervention was delivered. Covers both the occasion the study treats as
           its endpoint and any later follow-up testing whether an effect persisted; use
           `order` and `time_from_intervention` to separate several post occasions.
       single_occasion:
-        in_subset: [mvp, model_extracted]
+        in_subset: [model_extracted]
         description: >-
           The study collected data once, so the occasion stands in no relation to an
           intervention.
       not_applicable:
-        in_subset: [mvp, model_extracted]
+        in_subset: [model_extracted]
         description: >-
           Data were collected on several occasions but nothing was administered, so there is
           no intervention to be relative to. A longitudinal observational study takes this

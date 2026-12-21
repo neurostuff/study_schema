@@ -30,17 +30,16 @@ classes:
       - stable_id
     attributes:
       local_id:
-        in_subset: [mvp]
         range: string
         identifier: true
         required: true
       name:
-        in_subset: [mvp, model_extracted]
+        in_subset: [model_extracted]
         range: string
         description: Short, unique label for the task or paradigm; corresponds conceptually to BIDS TaskName
           when applicable.
       paradigm:
-        in_subset: [mvp, model_extracted]
+        in_subset: [model_extracted]
         range: string
         description: >-
           The name with every qualifier that says how this version varies taken off and
@@ -53,7 +52,7 @@ classes:
           or the qualified name is the paradigm is not a fact one paper can state; it is
           decided across the corpus, in `paradigm_category`.
       paradigm_category:
-        in_subset: [mvp, deterministic]
+        in_subset: [deterministic]
         range: string
         description: >-
           The paradigm this task is grouped under, decided by task normalization across the
@@ -65,7 +64,7 @@ classes:
           the Cognitive Atlas is a noisy suggestion, filtered against the corpus, never the
           authority on which variants are paradigms.
       reference_ids:
-        in_subset: [mvp, deterministic]
+        in_subset: [deterministic]
         range: string
         multivalued: true
         description: >-
@@ -73,7 +72,7 @@ classes:
           parsed paper's reference list. What links a task to the paper that introduced it
           and to the adaptations that cite that paper, so a task's lineage can be followed.
       variant_qualifiers:
-        in_subset: [mvp, model_extracted]
+        in_subset: [model_extracted]
         range: TaskQualifier
         multivalued: true
         inlined_as_list: true
@@ -84,18 +83,18 @@ classes:
           `response_modality`, a timing qualifier in `design_type`. Empty when `paradigm`
           equals `name`.
       description:
-        in_subset: [mvp, model_extracted]
+        in_subset: [model_extracted]
         range: string
         description: Complete narrative description of what participants experienced and did.
       conditions:
-        in_subset: [mvp, model_extracted]
+        in_subset: [model_extracted]
         range: Condition
         multivalued: true
         inlined_as_list: true
         description: >-
           The conditions this task was made of. These are the different states/modes of the task.
       design_type:
-        in_subset: [mvp, model_extracted]
+        in_subset: [model_extracted]
         any_of:
           - range: DesignType
           - range: string
@@ -103,7 +102,7 @@ classes:
           How the task's events were modelled in time. Open vocabulary: write the source's
           own wording in the field when nothing here fits.
       acquisitions:
-        in_subset: [mvp, model_extracted]
+        in_subset: [model_extracted]
         range: Acquisition
         multivalued: true
         inlined: false
@@ -119,7 +118,7 @@ classes:
         range: string
         description: Task- or paradigm-specific instructions given to participants.
       references:
-        in_subset: [mvp, model_extracted]
+        in_subset: [model_extracted]
         range: string
         multivalued: true
         description: >-
@@ -138,7 +137,7 @@ classes:
           set, its name, how many items. One entry per distinct material;
           `stimulus_modality` carries the sensory channel.
       stimulus_content:
-        in_subset: [mvp, model_extracted]
+        in_subset: [model_extracted]
         range: string
         multivalued: true
         description: >-
@@ -149,7 +148,7 @@ classes:
           stimuli across paradigms, or for Stroop tasks across stimuli, without either
           question splitting the other.
       stimulus_modality:
-        in_subset: [mvp, model_extracted]
+        in_subset: [model_extracted]
         any_of:
           - range: StimulusModality
           - range: string
@@ -163,7 +162,7 @@ classes:
           is intended, and the cue is what belongs in the evidence -- not the whole methods
           section.
       response_modality:
-        in_subset: [mvp, model_extracted]
+        in_subset: [model_extracted]
         any_of:
           - range: ResponseModality
           - range: string
@@ -183,12 +182,12 @@ classes:
       the `emotional` of an emotional Stroop task, the `auditory` of an auditory flanker.
     attributes:
       qualifier:
-        in_subset: [mvp, model_extracted]
+        in_subset: [model_extracted]
         range: string
         required: true
         description: The qualifier as the name prints it.
       axis:
-        in_subset: [mvp, model_extracted]
+        in_subset: [model_extracted]
         any_of:
           - range: TaskVariantAxis
           - range: string
@@ -205,19 +204,18 @@ classes:
       - stable_id
     attributes:
       local_id:
-        in_subset: [mvp]
         range: string
         identifier: true
         required: true
         description: Stable identifier.
       name:
-        in_subset: [mvp, model_extracted]
+        in_subset: [model_extracted]
         range: string
         required: true
         description: Short condition label that distinguishes the condition from other task periods or modeled
           effects.
       stimulus_content:
-        in_subset: [mvp, model_extracted]
+        in_subset: [model_extracted]
         range: string
         multivalued: true
         description: >-
@@ -229,7 +227,7 @@ classes:
           Leave unset where the stimulus does not distinguish this condition from the
           others: every n-back load level shows the same letters.
       condition_kind:
-        in_subset: [mvp, model_extracted]
+        in_subset: [model_extracted]
         any_of:
           - range: ConditionKind
           - range: string
@@ -238,7 +236,7 @@ classes:
           state the source calls a control or neutral condition. A field of its own rather
           than a phrase in `description`, which a consumer cannot reliably read it out of.
       description:
-        in_subset: [mvp, model_extracted]
+        in_subset: [model_extracted]
         range: string
         description: >-
           Complete definition of the condition, including whether it put a demand on the
@@ -258,31 +256,31 @@ classes:
 enums:
 
   TaskVariantAxis:
-    in_subset: [mvp, model_extracted]
+    in_subset: [model_extracted]
     description: >-
       What a task-name qualifier varies about its paradigm. Open vocabulary: write the
       source's own wording when nothing here fits.
     permissible_values:
       stimulus_content:
-        in_subset: [mvp, model_extracted]
+        in_subset: [model_extracted]
         description: What the stimuli are about -- emotional, food, alcohol, numerical, face.
       stimulus_modality:
-        in_subset: [mvp, model_extracted]
+        in_subset: [model_extracted]
         description: The sensory channel -- auditory, visual, tactile.
       response_modality:
-        in_subset: [mvp, model_extracted]
+        in_subset: [model_extracted]
         description: How the subject answers -- vocal, manual, saccadic.
       design:
-        in_subset: [mvp, model_extracted]
+        in_subset: [model_extracted]
         description: How events are timed -- block, event-related, rapid, mixed.
       adaptation:
-        in_subset: [mvp, model_extracted]
+        in_subset: [model_extracted]
         description: >-
           A modified or shortened version, or one adapted for a population -- modified,
           child-friendly, short, computerized.
 
   ConditionKind:
-    in_subset: [mvp, model_extracted]
+    in_subset: [model_extracted]
     description: >-
       What kind of state a condition was, in itself. Open vocabulary: write the source's own
       wording in the field when nothing here fits.
@@ -312,111 +310,111 @@ enums:
           because the source labelled it so, not because a contrast used it that way.
 
   DesignType:
-    in_subset: [mvp, model_extracted]
+    in_subset: [model_extracted]
     description: >-
       How a task's events were modelled in time -- not what the task was or what it showed.
       Open vocabulary: write the source's own wording in the field when nothing here fits.
     permissible_values:
       block:
-        in_subset: [mvp, model_extracted]
+        in_subset: [model_extracted]
         description: >-
           Conditions presented in extended runs of like trials and modelled as those runs.
           Covers `blocked`, `block design` and a randomised or alternating block order:
           randomisation is how the blocks were sequenced, not a different design.
       event_related:
-        in_subset: [mvp, model_extracted]
+        in_subset: [model_extracted]
         description: >-
           Individual trials modelled as separate events. Rapid, slow and fast variants are
           this design at different inter-stimulus intervals; write the source's phrase in
           the field when that distinction matters.
       mixed:
-        in_subset: [mvp, model_extracted]
+        in_subset: [model_extracted]
         description: >-
           Both in one run -- events modelled within blocks that are themselves modelled.
           Only where the source says it used both, not where a block design happens to have
           trials.
       continuous:
-        in_subset: [mvp, model_extracted]
+        in_subset: [model_extracted]
         description: >-
           No discrete events modelled: resting state, film or music played through,
           naturalistic viewing. The task ran continuously and the analysis is of that run.
 
   StimulusModality:
-    in_subset: [mvp, model_extracted]
+    in_subset: [model_extracted]
     description: >-
       The sensory channel a task's stimuli were delivered through.
       Open vocabulary: write the source's own wording in the field when nothing here fits.
     permissible_values:
       visual:
-        in_subset: [mvp, model_extracted]
+        in_subset: [model_extracted]
         description: >-
           Anything seen -- photographs, faces, scenes, words on a screen, film clips,
           gratings, a fixation cross. The commonest modality in the literature by a wide
           margin, and the one a named stimulus set usually implies.
       auditory:
-        in_subset: [mvp, model_extracted]
+        in_subset: [model_extracted]
         description: Anything heard -- speech, tones, music, environmental sounds, noise bursts.
       tactile:
-        in_subset: [mvp, model_extracted]
+        in_subset: [model_extracted]
         description: >-
           Touch or somatosensory delivery -- brushing, vibration, pressure, temperature,
           electrical or noxious stimulation of the skin.
       olfactory:
-        in_subset: [mvp, model_extracted]
+        in_subset: [model_extracted]
         description: An odour delivered to the nose.
       gustatory:
-        in_subset: [mvp, model_extracted]
+        in_subset: [model_extracted]
         description: A taste delivered to the mouth -- sucrose, quinine, juice, a tasteless control.
       interoceptive:
-        in_subset: [mvp, model_extracted]
+        in_subset: [model_extracted]
         description: >-
           A stimulus acting on internal state rather than an external sense -- gastric or
           bladder distension, inspiratory load, infusion, induced hunger or thirst.
       none:
-        in_subset: [mvp, model_extracted]
+        in_subset: [model_extracted]
         description: >-
           A positive assertion that no stimulus was presented -- resting state, or a task
           driven entirely by instruction or self-generated thought. Not the same as leaving
           the field empty, which says nobody looked.
 
   ResponseModality:
-    in_subset: [mvp, model_extracted]
+    in_subset: [model_extracted]
     description: >-
       How participants responded during a task.
       Open vocabulary: write the source's own wording in the field when nothing here fits.
     permissible_values:
       button_press:
-        in_subset: [mvp, model_extracted]
+        in_subset: [model_extracted]
         description: >-
           A discrete report on a button box, keypad, keyboard, joystick, or mouse. The
           commonest response in the literature by a wide margin.
       hand_movement:
-        in_subset: [mvp, model_extracted]
+        in_subset: [model_extracted]
         description: >-
           A hand or arm movement that is itself the response rather than a report -- finger
           tapping, a sequence, grasping, reaching, writing, drawing.
       speech:
-        in_subset: [mvp, model_extracted]
+        in_subset: [model_extracted]
         description: An overt vocal response -- naming, reading aloud, answering, generating words.
       covert_response:
-        in_subset: [mvp, model_extracted]
+        in_subset: [model_extracted]
         description: >-
           A response made silently and not emitted -- covert naming, subvocal rehearsal,
           imagined movement, counting to oneself. CogPO's covert response: real, instructed, and
           unobservable, so no accuracy comes with it.
       eye_movement:
-        in_subset: [mvp, model_extracted]
+        in_subset: [model_extracted]
         description: A saccade, antisaccade, smooth pursuit, fixation shift, or instructed blink.
       foot_or_leg_movement:
-        in_subset: [mvp, model_extracted]
+        in_subset: [model_extracted]
         description: A pedal press, foot or toe tapping, or ankle or leg movement.
       oral_nonspeech:
-        in_subset: [mvp, model_extracted]
+        in_subset: [model_extracted]
         description: >-
           A mouth or airway action that is not speech -- swallowing, chewing, tongue or jaw
           movement, a breath hold.
       none:
-        in_subset: [mvp, model_extracted]
+        in_subset: [model_extracted]
         description: >-
           The task required no response: passive viewing or listening, film watching, resting
           state. A positive statement, and not the same as leaving the field empty.

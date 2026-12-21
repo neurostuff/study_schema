@@ -22,18 +22,17 @@ classes:
       - stable_id
     attributes:
       local_id:
-        in_subset: [mvp]
         range: string
         identifier: true
         required: true
         description: Stable identifier.
       name:
-        in_subset: [mvp, model_extracted]
+        in_subset: [model_extracted]
         range: string
         required: true
         description: Name of the assessment, such as Digit Span, MMSE, or BDI.
       description:
-        in_subset: [mvp, model_extracted]
+        in_subset: [model_extracted]
         range: string
         description: >-
           Description of the assessment and the measurements it produced, including the purpose
@@ -42,7 +41,7 @@ classes:
           whether a group may name this assessment as its `diagnostic_instrument`, and it is
           often the only sentence distinguishing the two.
       assessment_type:
-        in_subset: [mvp, model_extracted]
+        in_subset: [model_extracted]
         range: string
         description: >-
           Broad type, such as cognitive test, clinical scale, diagnostic interview, questionnaire,

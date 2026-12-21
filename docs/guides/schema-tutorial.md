@@ -288,14 +288,13 @@ not point at anything. That is why the schema states both directions of the sear
 `InferenceSettings`, `ModelEstimation`, `Device`. A reference slot may also carry an evidence entry,
 which is how a reference the paper does not settle says so.
 
-### 2.5 The three axes of per-field metadata
+### 2.5 The two axes of per-field metadata
 
-They deliberately do not collapse into one. A field can be code-filled and still outside the MVP, or
-low-priority and inside it.
+They deliberately do not collapse into one. A code-filled field can still be urgent to check, and a
+field a model reads can be low priority.
 
 | Axis | Where | Question |
 |---|---|---|
-| Is this field in the first release? | `in_subset: [mvp]` | Which slice does a consumer see? |
 | How does it get filled? | `in_subset: [deterministic]` or `[model_extracted]` | Code, or a model reading the page? |
 | How urgently does a human check it? | `storage-parameter-priorities.yaml` | Reviewer triage order |
 

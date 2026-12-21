@@ -51,6 +51,8 @@ One record schema, with evidence as a sidecar. Breaking for every consumer.
   `docs/design/` (with `storage-parameter-priorities.yaml`), crosswalks in `docs/crosswalks/`,
   and decision records in `docs/adr/`. A consumer reading one of these files from a checkout
   or submodule changes its path; file names are unchanged.
+- **The `mvp` subset is removed**, with all 660 of its marks. Nothing read it; field metadata is
+  now how a field is filled (`deterministic` / `model_extracted`) and its review priority.
 - The paper-parse schema and its generated artefacts are unchanged.
 - The field-provenance and parameter-priority checks moved here from pondie, as tests, with
   a check that every evidence path resolves to a slot. CI runs linkml-lint and both

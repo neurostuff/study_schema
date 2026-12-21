@@ -44,12 +44,13 @@ def test_every_field_declares_exactly_one_provenance(record_view, record_classes
     assert both == [], "marked both deterministic and model_extracted"
 
 
-def test_an_identifier_is_not_marked_as_filled_by_code(record_view, record_classes):
+def test_an_identifier_carries_no_mark(record_view, record_classes):
+    """The extractor names an identifier, so no provenance mark applies to it."""
     marked = [
-        f"{name}.{slot.name}"
+        f"{name}.{slot.name}: {slot.in_subset}"
         for name, cls in sorted(record_classes.items())
         for slot in _own_slots(record_view, name, cls)
-        if slot.identifier and DETERMINISTIC in (slot.in_subset or [])
+        if slot.identifier and slot.in_subset
     ]
     assert marked == []
 

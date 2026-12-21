@@ -42,17 +42,16 @@ classes:
       - stable_id
     attributes:
       local_id:
-        in_subset: [mvp]
         range: string
         identifier: true
         required: true
       name:
-        in_subset: [mvp, model_extracted]
+        in_subset: [model_extracted]
         range: string
         required: true
         description: Study-local label for the analysis or inferential result, in the source's words.
       definition:
-        in_subset: [mvp, model_extracted]
+        in_subset: [model_extracted]
         range: string
         required: true
         description: >-
@@ -61,7 +60,7 @@ classes:
           the interaction as the source states it; for an ordered contrast it must keep the
           ordering that the cell directions cannot express.
       prespecification:
-        in_subset: [mvp, model_extracted]
+        in_subset: [model_extracted]
         any_of:
           - range: Prespecification
           - range: string
@@ -75,7 +74,7 @@ classes:
           `confirmatory`, `planned`, `hypothesis-driven` -- so a closed range would discard the whole
           analysis over a synonym. Normalization maps the wording onto the two values.
       interpretations:
-        in_subset: [mvp, model_extracted]
+        in_subset: [model_extracted]
         range: string
         multivalued: true
         description: >-
@@ -84,7 +83,7 @@ classes:
           the counterpart of `definition`: that field is the Methods-side statement of what was
           tested, this one is the Results/Discussion-side statement of what came of it.
       outcome:
-        in_subset: [mvp, model_extracted]
+        in_subset: [model_extracted]
         range: AnalysisOutcome
         description: >-
           Whether anything survived the threshold this analysis was tested at: a cluster, a
@@ -96,7 +95,7 @@ classes:
           Applies only to an analysis whose coordinate set is a `result` (or has no role yet):
           an ROI, seed, reference or other set was not tested here, so it has no outcome.
       spatial_scope:
-        in_subset: [mvp, model_extracted]
+        in_subset: [model_extracted]
         any_of:
           - range: SpatialScope
           - range: string
@@ -129,7 +128,7 @@ classes:
           which another analysis lists in `regions` or `seed_regions` is a circularity the
           record states rather than asserts.
       measure:
-        in_subset: [mvp, model_extracted]
+        in_subset: [model_extracted]
         range: Measure
         inlined: false
         required: true
@@ -140,7 +139,7 @@ classes:
           still takes a record, with `source_label` as given and
           `extraction_status: not_reported` elsewhere.
       groups:
-        in_subset: [mvp, model_extracted]
+        in_subset: [model_extracted]
         range: AnalysisGroup
         multivalued: true
         inlined_as_list: true
@@ -151,13 +150,13 @@ classes:
           was compared. A cohort comparison is a pair of directional `Cell`s on the model term
           whose levels name the cohorts, exactly as a condition or occasion comparison is.
       effect:
-        in_subset: [mvp, model_extracted]
+        in_subset: [model_extracted]
         range: Effect
         inlined: true
         required: true
         description: What was tested about the map. Universal across every method.
       details:
-        in_subset: [mvp, model_extracted]
+        in_subset: [model_extracted]
         range: AnalysisDetails
         inlined: true
         required: true
@@ -169,7 +168,7 @@ classes:
           takes ConnectivityDetails; a method outside the first-class families takes
           OtherAnalysisDetails and names itself in method_label.
       acquisitions:
-        in_subset: [mvp, model_extracted]
+        in_subset: [model_extracted]
         range: Acquisition
         multivalued: true
         inlined: false
@@ -177,7 +176,7 @@ classes:
           Acquisition protocols supplying data to this analysis. Structural, diffusion,
           and other non-paradigm analyses are linked directly through this field.
       tasks:
-        in_subset: [mvp, model_extracted]
+        in_subset: [model_extracted]
         range: Task
         multivalued: true
         inlined: false
@@ -190,7 +189,7 @@ classes:
           analysis with no paradigm at all -- morphometry, diffusion, a static PET scan -- which
           is linked through `acquisitions` instead.
       model_estimation:
-        in_subset: [mvp, model_extracted]
+        in_subset: [model_extracted]
         range: ModelEstimation
         inlined: false
         required: true
@@ -213,13 +212,13 @@ classes:
           search volumes is two analyses sharing one `model_estimation`, not one analysis
           with the stricter threshold.
       tables:
-        in_subset: [mvp, model_extracted]
+        in_subset: [model_extracted]
         range: Table
         multivalued: true
         inlined: false
         description: The source tables reporting results for this analysis.
       mirror_of:
-        in_subset: [mvp, deterministic]
+        in_subset: [deterministic]
         range: Analysis
         inlined: false
         description: >-
@@ -242,7 +241,7 @@ classes:
           paper that shares maps says so in a data-availability sentence, and the sentence is
           not the map.
       coordinate_space:
-        in_subset: [mvp, model_extracted]
+        in_subset: [model_extracted]
         range: string
         description: >-
           Coordinate reference space or template the spatial results are reported in, such as
@@ -255,13 +254,13 @@ classes:
           answer only where they do not. Never inferred from the model's `spatial_unit` -- an
           analysis on a surface reports a surface template.
       assessments:
-        in_subset: [mvp, model_extracted]
+        in_subset: [model_extracted]
         range: Assessment
         multivalued: true
         inlined: false
         description: Assessments whose measurements were used in or selected the sample for this analysis.
       model_representation_notes:
-        in_subset: [mvp, model_extracted]
+        in_subset: [model_extracted]
         range: string
         description: >-
           Model components that could not be represented or were represented only
@@ -324,7 +323,7 @@ classes:
               value_presence: PRESENT
     attributes:
       cells:
-        in_subset: [mvp, model_extracted]
+        in_subset: [model_extracted]
         range: Cell
         multivalued: true
         inlined_as_list: true
@@ -345,7 +344,7 @@ classes:
           and the sign distinguishes activation from deactivation. A map with no inferential test
           at all is not an Analysis.
       kind:
-        in_subset: [mvp, model_extracted]
+        in_subset: [model_extracted]
         range: EffectKind
         description: >-
           What kind of test these cells describe, stated as well as encoded.
@@ -361,7 +360,7 @@ classes:
           accuracy above chance is one signed cell and a `simple_effect` (§5.9), while two
           directionless cells derive `contrast` with its direction lost.
       mediation:
-        in_subset: [mvp, model_extracted]
+        in_subset: [model_extracted]
         range: Mediation
         inlined: true
         description: >-
@@ -369,7 +368,7 @@ classes:
           mediation analysis and absent otherwise, so an effect carries either a complete
           Mediation or none.
       statistic:
-        in_subset: [mvp, model_extracted]
+        in_subset: [model_extracted]
         range: Statistic
         inlined: true
         required: true
@@ -383,7 +382,7 @@ classes:
       p-values, cluster extents -- belong to the reported coordinates.
     attributes:
       family:
-        in_subset: [mvp, model_extracted]
+        in_subset: [model_extracted]
         any_of:
           - range: StatisticFamily
           - range: string
@@ -392,7 +391,7 @@ classes:
           The statistic used, independent of the thresholding procedure. A t-test
           corrected by permutation is still a `t`.
       degrees_of_freedom_numerator:
-        in_subset: [mvp, model_extracted]
+        in_subset: [model_extracted]
         range: float
         minimum_value: 0
         description: >-
@@ -400,7 +399,7 @@ classes:
           likelihood_ratio. A single-degree-of-freedom statistic leaves this unset, since
           t(151) is F(1,151).
       degrees_of_freedom_denominator:
-        in_subset: [mvp, model_extracted]
+        in_subset: [model_extracted]
         range: float
         minimum_value: 0
         description: >-
@@ -433,33 +432,33 @@ classes:
         required: true
         description: Stable identifier used by Analysis foreign-key references.
       family:
-        in_subset: [mvp, model_extracted]
+        in_subset: [model_extracted]
         any_of:
           - range: MeasureFamily
           - range: string
         recommended: true
         description: Broad imaging or signal family, for coarse filtering.
       type:
-        in_subset: [mvp, model_extracted]
+        in_subset: [model_extracted]
         any_of:
           - range: MeasureType
           - range: string
         recommended: true
         description: Normalized quantity, for cross-study queries.
       source_label:
-        in_subset: [mvp, model_extracted]
+        in_subset: [model_extracted]
         range: string
         description: >-
           The paper's own term for the measure. Unset only when the source does not
           identify the measure.
       specific_metric:
-        in_subset: [mvp, model_extracted]
+        in_subset: [model_extracted]
         range: string
         description: >-
           Named metric when type is intentionally broad, such as fractional anisotropy,
           ALFF, fALFF, or a specific tracer binding potential.
       unit:
-        in_subset: [mvp, model_extracted]
+        in_subset: [model_extracted]
         range: string
         description: >-
           The unit the measure is reported in, when the source gives one and it carries
@@ -472,14 +471,14 @@ classes:
       `Effect.mediation` unset. Both slots are required, so a path always names its mediator.
     attributes:
       path:
-        in_subset: [mvp, model_extracted]
+        in_subset: [model_extracted]
         range: EffectPath
         required: true
         description: >-
           The path through the mediation model represented by this effect's map. An effect that is not a
           mediated path has no Mediation, so there is no `not_applicable` case.
       mediator:
-        in_subset: [mvp, model_extracted]
+        in_subset: [model_extracted]
         range: ModelTerm
         required: true
         inlined: false
@@ -506,7 +505,7 @@ classes:
           - level
     attributes:
       term:
-        in_subset: [mvp, model_extracted]
+        in_subset: [model_extracted]
         range: ModelTerm
         required: true
         inlined: false
@@ -516,7 +515,7 @@ classes:
           through `inputs_from` -- a group contrast of a first-level condition, or of a seed's
           time series, is a cell on that stage's term rather than on a copy of it.
       level:
-        in_subset: [mvp, model_extracted]
+        in_subset: [model_extracted]
         range: string
         description: >-
           The level represented by this cell, matching a `FactorLevel.level` on the referenced
@@ -531,7 +530,7 @@ classes:
           `direction: negative` with `level: PTSD group`. Without the level the sign has no
           reference, since which level the difference is taken from is a coding choice.
       direction:
-        in_subset: [mvp, model_extracted]
+        in_subset: [model_extracted]
         range: Direction
         recommended: true
         description: >-
@@ -544,7 +543,7 @@ classes:
           and `negative`, leave the levels in between out of `cells` -- absence is the zero
           weight -- and keep the ordering on `FactorLevel.order`.
       label:
-        in_subset: [mvp, model_extracted]
+        in_subset: [model_extracted]
         range: string
         description: >-
           The source's wording for this level in this comparison, when it differs from the
@@ -561,7 +560,7 @@ classes:
           - group
     attributes:
       group:
-        in_subset: [mvp, model_extracted]
+        in_subset: [model_extracted]
         range: Group
         required: true
         inlined: false
@@ -569,7 +568,7 @@ classes:
           The cohort this entry refers to, by identifier. The cohort's own properties are on
           the Group record.
       n:
-        in_subset: [mvp, model_extracted]
+        in_subset: [model_extracted]
         range: integer
         minimum_value: 0
         description: >-
@@ -611,7 +610,7 @@ classes:
           `smoothing_fwhm_mm` rather than a phrase in this list, because it is the one
           preprocessing parameter a synthesis filters on.
       smoothing_fwhm_mm:
-        in_subset: [mvp, model_extracted]
+        in_subset: [model_extracted]
         range: float
         multivalued: true
         minimum_value: 0
@@ -653,13 +652,12 @@ classes:
       - stable_id
     attributes:
       local_id:
-        in_subset: [mvp]
         range: string
         identifier: true
         required: true
         description: Stable identifier used by Analysis foreign-key references.
       model_family:
-        in_subset: [mvp, model_extracted]
+        in_subset: [model_extracted]
         any_of:
           - range: ModelFamily
           - range: string
@@ -672,7 +670,7 @@ classes:
           -- is written here as free text; the Analysis.details subclass also identifies the
           method.
       model_type:
-        in_subset: [mvp, model_extracted]
+        in_subset: [model_extracted]
         range: string
         required: true
         description: >-
@@ -680,7 +678,7 @@ classes:
           univariate GLM, meta-analysis, multivariate, predictive model, ICA, or
           representational similarity analysis.
       hrf_model:
-        in_subset: [mvp, model_extracted]
+        in_subset: [model_extracted]
         range: string
         description: >-
           The haemodynamic response basis the design matrix was built with: a canonical
@@ -694,7 +692,7 @@ classes:
           Essential estimator, variance, autocorrelation, covariance, regularization, and
           software-specific settings.
       stage:
-        in_subset: [mvp, model_extracted]
+        in_subset: [model_extracted]
         required: true
         range: string
         description: >-
@@ -706,17 +704,17 @@ classes:
           records labelled `group` say nothing about their relationship, and these strings
           never imply a chain.
       estimator:
-        in_subset: [mvp, model_extracted]
+        in_subset: [model_extracted]
         range: string
         description: >-
           Estimation method, such as OLS, WLS, maximum likelihood, restricted maximum
           likelihood, permutation, or Bayesian estimation.
       software:
-        in_subset: [mvp, model_extracted]
+        in_subset: [model_extracted]
         range: string
         description: Statistical software name, version, and relevant implementation details.
       spatial_unit:
-        in_subset: [mvp, model_extracted]
+        in_subset: [model_extracted]
         any_of:
           - range: SpatialUnit
           - range: string
@@ -746,7 +744,7 @@ classes:
           pipelines, and naming either alone says the other's smoothing and normalisation
           did not touch the map.
       inputs_from:
-        in_subset: [mvp, model_extracted]
+        in_subset: [model_extracted]
         range: ModelEstimation
         multivalued: true
         inlined: false
@@ -764,7 +762,7 @@ classes:
 
           Must be acyclic, no model may reach itself.
       terms:
-        in_subset: [mvp, model_extracted]
+        in_subset: [model_extracted]
         range: ModelTerm
         multivalued: true
         inlined_as_list: true
@@ -810,7 +808,6 @@ classes:
       - stable_id
     attributes:
       local_id:
-        in_subset: [mvp]
         range: string
         identifier: true
         required: true
@@ -818,7 +815,7 @@ classes:
           Stable identifier, referenced by an Effect's `cells` and its `mediation.mediator`,
           and by `interaction_with`.
       name:
-        in_subset: [mvp, model_extracted]
+        in_subset: [model_extracted]
         range: string
         required: true
         description: >-
@@ -831,7 +828,7 @@ classes:
           That is permitted, within two limits: the levels must be source-stated, and the
           name must not assert a comparison or a construct the paper does not.
       type:
-        in_subset: [mvp, model_extracted]
+        in_subset: [model_extracted]
         range: TermType
         required: true
         description: |-
@@ -840,7 +837,7 @@ classes:
           **A term whose name states a comparison -- `pre > post`, `A versus B` -- is almost always a categorical factor written down from its contrast's side.** The design matrix distinguished two occasions, cohorts or conditions; the paper labelled the difference and left the axis unnamed. Record the factor with a level per side and let the cells carry the direction (`representing-models.md` §5.6). Collapsed into one continuous column, nothing says what was compared and the effect reads as a slope.
           The exception is a column genuinely holding one number per participant -- a difference score, a percent change entered as a covariate. That is continuous, and `source_definition` records the subtraction it came from.
       levels:
-        in_subset: [mvp, model_extracted]
+        in_subset: [model_extracted]
         range: FactorLevel
         multivalued: true
         inlined_as_list: true
@@ -851,7 +848,7 @@ classes:
           reported contrast uses it -- a three-level factor contrasted at two levels is
           still a three-level factor. Empty for a continuous term.
       assessment:
-        in_subset: [mvp, model_extracted]
+        in_subset: [model_extracted]
         range: Assessment
         inlined: false
         description: |-
@@ -859,7 +856,7 @@ classes:
           One instrument, one record, however many columns it supplies: two subscale scores of one questionnaire each name it, and which subscale a column carries is the term's `name`.
           Unset only when the values come from somewhere the study does not record as an Assessment -- age, dose, a motion parameter, cardiac phase, scanner drift -- in which case `source_definition` names the origin. A term with neither is a column whose origin the record does not state.
       region:
-        in_subset: [mvp, model_extracted]
+        in_subset: [model_extracted]
         range: Region
         inlined: false
         description: >-
@@ -881,7 +878,7 @@ classes:
           `FactorLevel.regions`, and a factor comparing places has at least two: one level
           named for a mask is a search space written as a comparison the study never made.
       variation_level:
-        in_subset: [mvp, model_extracted]
+        in_subset: [model_extracted]
         any_of:
           - range: VariationLevel
           - range: string
@@ -909,7 +906,7 @@ classes:
           cannot choose between a modulation and a regression, so it is undetermined for that
           record rather than wrong.
       functional_form:
-        in_subset: [mvp, model_extracted]
+        in_subset: [model_extracted]
         any_of:
           - range: FunctionalForm
           - range: string
@@ -922,7 +919,7 @@ classes:
           Not where a product is recorded: a non-empty `interaction_with` is what makes a column a
           product.
       interaction_with:
-        in_subset: [mvp, model_extracted]
+        in_subset: [model_extracted]
         range: ModelTerm
         multivalued: true
         inlined: false
@@ -949,13 +946,13 @@ classes:
           describes. Such a column is not a covariate of a contrast whose cells name all of its
           components.
       unit:
-        in_subset: [mvp, model_extracted]
+        in_subset: [model_extracted]
         range: string
         description: >-
           The unit a continuous term is measured in, when the source gives one -- years
           for age, mg for a dose. It is what makes a reported slope interpretable.
       source_definition:
-        in_subset: [mvp, model_extracted]
+        in_subset: [model_extracted]
         range: string
         description: |-
           The source's own definition of the term, and the origin of a continuous term that no Assessment supplies, such as age, dose, a motion parameter, cardiac phase, or scanner drift.
@@ -984,14 +981,14 @@ classes:
           - level
     attributes:
       level:
-        in_subset: [mvp, model_extracted]
+        in_subset: [model_extracted]
         range: string
         required: true
         description: >-
           The level's label, as the source words it. Unique within its term: a level
           appearing twice is one level recorded twice.
       order:
-        in_subset: [mvp, model_extracted]
+        in_subset: [model_extracted]
         range: integer
         minimum_value: 1
         description: >-
@@ -1006,13 +1003,13 @@ classes:
           assert a structure the design does not have. Timepoint.order is the same
           device for occasions.
       conditions:
-        in_subset: [mvp, model_extracted]
+        in_subset: [model_extracted]
         range: Condition
         multivalued: true
         inlined: false
         description: The conditions carrying this level, by identifier.
       groups:
-        in_subset: [mvp, model_extracted]
+        in_subset: [model_extracted]
         range: Group
         multivalued: true
         inlined: false
@@ -1241,36 +1238,35 @@ classes:
       - stable_id
     attributes:
       local_id:
-        in_subset: [mvp]
         range: string
         identifier: true
         required: true
         description: Stable table identifier used by Analysis foreign-key references.
       table_number:
-        in_subset: [mvp, model_extracted]
+        in_subset: [model_extracted]
         range: string
         description: Printed identifier such as Table 2 or Supplementary Table S4.
       title:
-        in_subset: [mvp, model_extracted]
+        in_subset: [model_extracted]
         range: string
         description: Table title, when distinct from the caption.
       caption:
-        in_subset: [mvp, model_extracted]
+        in_subset: [model_extracted]
         range: string
         description: >-
           Table caption describing the table's contents.
       footer:
-        in_subset: [mvp, model_extracted]
+        in_subset: [model_extracted]
         range: string
         description: Table notes, abbreviations, threshold statements, and footnotes.
       source_path:
-        in_subset: [mvp, deterministic]
+        in_subset: [deterministic]
         range: string
         description: >-
           Repository path or external location of the raw or normalized table
           representation. Set by the ingestion pipeline.
       coordinate_space:
-        in_subset: [mvp, deterministic]
+        in_subset: [deterministic]
         range: string
         description: >-
           Coordinate reference space applying to points in **this table**, from the table parser.
@@ -1279,21 +1275,21 @@ classes:
           `Analysis.coordinate_space` is the space of the analysis and takes priority where the
           two differ.
       column_headings:
-        in_subset: [mvp, model_extracted]
+        in_subset: [model_extracted]
         range: string
         multivalued: true
         description: Ordered leaf column headings retained to aid interpretation of extracted values.
       description:
-        in_subset: [mvp, model_extracted]
+        in_subset: [model_extracted]
         range: string
         description: Summary of the table contents and its role in the reported analyses.
       coordinate_count:
-        in_subset: [mvp, deterministic]
+        in_subset: [deterministic]
         range: integer
         minimum_value: 0
         description: Number of reported coordinate rows or points in the normalized table representation.
       purpose:
-        in_subset: [mvp, model_extracted]
+        in_subset: [model_extracted]
         any_of:
           - range: TablePurpose
           - range: string
@@ -1332,7 +1328,6 @@ classes:
       - stable_id
     attributes:
       local_id:
-        in_subset: [mvp]
         range: string
         identifier: true
         required: true
@@ -1342,25 +1337,25 @@ classes:
           points, so the key survives a re-parse that extracts the same set. When the parse is
           revised, the set takes the key the revision gives it.
       table:
-        in_subset: [mvp, deterministic]
+        in_subset: [deterministic]
         range: Table
         inlined: false
         description: The table this set was read from. Absent for a set read from the text.
       text_excerpt:
-        in_subset: [mvp, deterministic]
+        in_subset: [deterministic]
         range: string
         description: >-
           For a set read from the text, the sentences it was read from: the sentence holding
           the coordinates and its neighbours, extended past any neighbour that also holds
           coordinates.
       role:
-        in_subset: [mvp, model_extracted]
+        in_subset: [model_extracted]
         any_of:
           - range: CoordinateRole
           - range: string
         description: What these coordinates are for.
       result_kind:
-        in_subset: [mvp, model_extracted]
+        in_subset: [model_extracted]
         any_of:
           - range: ResultKind
           - range: string
@@ -1368,13 +1363,13 @@ classes:
           For a `result`, the kind of analysis that produced it. Absent for every other
           role.
       anchor_kind:
-        in_subset: [mvp, model_extracted]
+        in_subset: [model_extracted]
         any_of:
           - range: AnchorKind
           - range: string
         description: For an `anchor`, what it defines. Absent for every other role.
       analyses:
-        in_subset: [mvp, model_extracted]
+        in_subset: [model_extracted]
         range: Analysis
         multivalued: true
         inlined: false

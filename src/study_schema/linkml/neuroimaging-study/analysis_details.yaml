@@ -78,7 +78,7 @@ classes:
       asserts that the paper never named the classes it decoded, which is rare.
     attributes:
       decoded_variable:
-        in_subset: [mvp, model_extracted]
+        in_subset: [model_extracted]
         range: string
         required: true
         description: The variable the classifier or discriminability test predicted.
@@ -91,7 +91,7 @@ classes:
           The classes discriminated. These are non-directional: direction, where it
           exists, is carried by Effect.
       performance_metrics:
-        in_subset: [mvp, model_extracted]
+        in_subset: [model_extracted]
         range: PerformanceMetric
         multivalued: true
         inlined_as_list: true
@@ -114,7 +114,7 @@ classes:
     description: One reported performance measure of a decoding analysis, and its value.
     attributes:
       name:
-        in_subset: [mvp, model_extracted]
+        in_subset: [model_extracted]
         range: string
         required: true
         description: >-
@@ -122,7 +122,7 @@ classes:
           d-prime, sensitivity, specificity, or a correlation between predicted and observed
           scores.
       value:
-        in_subset: [mvp, model_extracted]
+        in_subset: [model_extracted]
         range: float
         description: >-
           The value as reported, in the source's own scale: a percentage and a proportion are
@@ -166,7 +166,7 @@ classes:
       regressor entered into a univariate GLM is a parametric modulation, not RSA.
     attributes:
       model:
-        in_subset: [mvp, model_extracted]
+        in_subset: [model_extracted]
         range: string
         description: >-
           The model RDM tested. Unset for a genuinely model-free test, such as within- versus
@@ -207,7 +207,7 @@ classes:
       crossed cells says the map has one direction and two at once.
     attributes:
       connectivity_method:
-        in_subset: [mvp, model_extracted]
+        in_subset: [model_extracted]
         any_of:
           - range: ConnectivityMethod
           - range: string
@@ -288,7 +288,7 @@ classes:
         inlined_as_list: true
         description: The independently defined effects that were combined.
       null_hypothesis:
-        in_subset: [mvp, model_extracted]
+        in_subset: [model_extracted]
         range: NullHypothesis
         description: Which null hypothesis was tested. Only the conjunction null licenses the strong reading.
       implementation:
@@ -344,7 +344,7 @@ classes:
       brain block its component captures.
     attributes:
       method:
-        in_subset: [mvp, model_extracted]
+        in_subset: [model_extracted]
         any_of:
           - range: DecompositionMethod
           - range: string
@@ -353,7 +353,7 @@ classes:
           The algorithm that produced the components, which decides what their values and
           signs mean.
       second_block:
-        in_subset: [mvp, model_extracted]
+        in_subset: [model_extracted]
         any_of:
           - range: SecondBlock
           - range: string
@@ -388,7 +388,7 @@ classes:
           things that form a second block is open, and a SNP array is neither an
           `Assessment` nor an `Acquisition` of this study.
       component_id:
-        in_subset: [mvp, model_extracted]
+        in_subset: [model_extracted]
         range: string
         required: true
         description: >-
@@ -470,7 +470,7 @@ classes:
       order to validate.
     attributes:
       method_label:
-        in_subset: [mvp, model_extracted]
+        in_subset: [model_extracted]
         range: string
         required: true
         description: >-
@@ -483,7 +483,7 @@ classes:
           JSON-encoded method-specific payload, when the method has structure worth
           keeping.
       reason_first_class_type_not_used:
-        in_subset: [mvp, model_extracted]
+        in_subset: [model_extracted]
         range: string
         required: true
         description: >-
@@ -496,7 +496,7 @@ classes:
       though the structure does not.
     attributes:
       reason:
-        in_subset: [mvp, model_extracted]
+        in_subset: [model_extracted]
         any_of:
           - range: NotStructurableReason
           - range: string
@@ -505,7 +505,7 @@ classes:
           The kind of obstacle that prevented structuring, selected from a short vocabulary. Pairs
           with `explanation`, which says what specifically was lost.
       explanation:
-        in_subset: [mvp, model_extracted]
+        in_subset: [model_extracted]
         range: string
         required: true
         description: >-

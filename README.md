@@ -74,13 +74,12 @@ Four rules keep one record valid at every stage:
 
 ## Per-field metadata
 
-Three axes annotate the record's fields, and they deliberately do not collapse into one. A
-field can be filled deterministically and still be outside the MVP, or be low priority and
-inside it.
+Two axes annotate the record's fields, and they deliberately do not collapse into one: a
+field filled by code can still be urgent to review, and a field a model reads can be low
+priority.
 
 | Axis | Where it lives | Question it answers |
 |---|---|---|
-| Does a release represent this field? | `in_subset: [mvp]` | Is this in the MVP? |
 | How does the field get filled? | `in_subset: [deterministic]` or `in_subset: [model_extracted]` | Does code fill it — API lookup, local store, derived value, generated identifier — or does a language model read it out of the source? |
 | How urgently does a human review it? | [`docs/design/storage-parameter-priorities.yaml`](docs/design/storage-parameter-priorities.yaml), keyed `Class.field` → `0`–`3` or `n/a` | Reviewer triage order |
 
@@ -89,18 +88,16 @@ itself:
 
 ```yaml
       publication_year:
-        in_subset: [mvp, deterministic]
+        in_subset: [deterministic]
         range: integer
       design:
-        in_subset: [mvp, model_extracted]
+        in_subset: [model_extracted]
 ```
 
-Identifiers and type designators are structural rather than either, and exempt. `mvp` is a
-mark only: no generator derives a narrowed schema from it, and none will be written until a
-consumer needs one. A class has no mark of its own; it would survive a slice when a marked
-attribute's range points at it.
+Identifiers and type designators are structural rather than either, and carry no mark. The
+marks are marks only: no generator derives a narrowed schema from them.
 
-The tests enforce the other two axes: `tests/test_field_provenance.py` fails on a field
+The tests enforce both axes: `tests/test_field_provenance.py` fails on a field
 marked neither or both, or on a deterministic field required where the model extracts, and
 `tests/test_priorities.py` fails when a field has no priority, a priority names no slot
 (resolved through SchemaView), or a priority is not `0`–`3` or `n/a`.

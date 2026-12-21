@@ -45,11 +45,11 @@ classes:
                 - range: MetadataSource
     attributes:
       title:
-        in_subset: [mvp, deterministic]
+        in_subset: [deterministic]
         range: string
         required: true
       authors:
-        in_subset: [mvp, deterministic]
+        in_subset: [deterministic]
         range: Author
         multivalued: true
         inlined_as_list: true
@@ -58,13 +58,13 @@ classes:
           papers, their affiliations on this paper, and whether the paper names them to
           correspond with.
       authors_provider:
-        in_subset: [mvp, deterministic]
+        in_subset: [deterministic]
         range: MetadataSource
         description: >-
           The source whose author list `authors` is: its names, order, ids and
           affiliations. It may differ from `provider`.
       correspondence_emails:
-        in_subset: [mvp, deterministic]
+        in_subset: [deterministic]
         range: string
         multivalued: true
         pattern: '^[^@\s]+@[^@\s]+\.[^@\s]+$'
@@ -73,44 +73,44 @@ classes:
           `authors`, such as a note's email whose name could not be read. An address paired
           with an author is that author's `emails`, never here.
       journal:
-        in_subset: [mvp, deterministic]
+        in_subset: [deterministic]
         range: string
         description: The journal's name as the metadata source printed it.
       venue:
-        in_subset: [mvp, deterministic]
+        in_subset: [deterministic]
         range: Venue
         inlined: true
         description: >-
           Which journal, preprint server or conference series the paper appeared in, as
           identified from its ids or from `journal`. Absent when it could not be identified.
       publication_year:
-        in_subset: [mvp, deterministic]
+        in_subset: [deterministic]
         range: integer
         minimum_value: 1600
         description: Year in which the study was first published or made publicly available.
       volume:
-        in_subset: [mvp, deterministic]
+        in_subset: [deterministic]
         range: string
       issue:
-        in_subset: [mvp, deterministic]
+        in_subset: [deterministic]
         range: string
       pages:
-        in_subset: [mvp, deterministic]
+        in_subset: [deterministic]
         range: string
       abstract:
-        in_subset: [mvp, deterministic]
+        in_subset: [deterministic]
         range: string
         pattern: '\S'
         description: Absent (null) when no source gave one; never an empty string.
       abstract_provider:
-        in_subset: [mvp, deterministic]
+        in_subset: [deterministic]
         range: MetadataSource
         description: >-
           The source whose abstract `abstract` is. It may differ from `provider`. The
           abstract is the publisher's abstract of the version `license` describes, so its
           licence is `license`.
       language:
-        in_subset: [mvp, deterministic]
+        in_subset: [deterministic]
         range: string
         multivalued: true
         description: >-
@@ -123,7 +123,7 @@ classes:
           paper, so it buys precision rather than recall; the criterion is stated, so the
           field states it.
       publication_types:
-        in_subset: [mvp, deterministic]
+        in_subset: [deterministic]
         any_of:
           - range: StudyType
           - range: string
@@ -135,11 +135,11 @@ classes:
           study motivates other labels. `StudyType` lists the known types only; any other
           type PubMed returns is kept verbatim.
       keywords:
-        in_subset: [mvp, deterministic]
+        in_subset: [deterministic]
         range: string
         multivalued: true
       license:
-        in_subset: [mvp, deterministic]
+        in_subset: [deterministic]
         range: License
         inlined: true
         required: true
@@ -148,10 +148,10 @@ classes:
           header's `publication_status` is `preprint`. Not the licence of a copy of another
           version, which that copy carries.
       oa_status:
-        in_subset: [mvp, deterministic]
+        in_subset: [deterministic]
         range: OaStatus
       corrections:
-        in_subset: [mvp, deterministic]
+        in_subset: [deterministic]
         range: Correction
         multivalued: true
         inlined_as_list: true
@@ -161,7 +161,7 @@ classes:
           its `retraction` notice, and left out of studysets by default; a filter can ask for
           it explicitly.
       provider:
-        in_subset: [mvp, deterministic]
+        in_subset: [deterministic]
         range: MetadataSource
         description: The metadata service the facts came from.
 
@@ -190,17 +190,17 @@ classes:
                 - range: float
     attributes:
       openalex_id:
-        in_subset: [mvp, deterministic]
+        in_subset: [deterministic]
         range: string
         required: true
         pattern: '^S\d+$'
         description: OpenAlex's source id, bare (`S121666818`).
       match:
-        in_subset: [mvp, deterministic]
+        in_subset: [deterministic]
         range: VenueMatch
         required: true
       score:
-        in_subset: [mvp, deterministic]
+        in_subset: [deterministic]
         range: float
         minimum_value: 0
         maximum_value: 100
@@ -213,18 +213,18 @@ classes:
       career.
     attributes:
       name:
-        in_subset: [mvp, deterministic]
+        in_subset: [deterministic]
         range: string
         required: true
         pattern: '\S'
         description: The name as `authors_provider` gives it.
       orcid:
-        in_subset: [mvp, deterministic]
+        in_subset: [deterministic]
         range: string
         pattern: '^\d{4}-\d{4}-\d{4}-\d{3}[\dX]$'
         description: The author's ORCID iD, bare, without `https://orcid.org/`.
       openalex_id:
-        in_subset: [mvp, deterministic]
+        in_subset: [deterministic]
         range: string
         pattern: '^A\d+$'
         description: >-
@@ -232,19 +232,19 @@ classes:
           disambiguation, so it can join two people or split one; an ORCID iD is the
           stronger id.
       affiliations:
-        in_subset: [mvp, deterministic]
+        in_subset: [deterministic]
         range: Affiliation
         multivalued: true
         inlined_as_list: true
         description: Where the author was when they wrote this paper, as it prints each.
       corresponding:
-        in_subset: [mvp, deterministic]
+        in_subset: [deterministic]
         range: boolean
         description: >-
           The paper names them to correspond with. Absent when no source said who the
           corresponding authors are.
       emails:
-        in_subset: [mvp, deterministic]
+        in_subset: [deterministic]
         range: string
         multivalued: true
         pattern: '^[^@\s]+@[^@\s]+\.[^@\s]+$'
@@ -258,13 +258,13 @@ classes:
       registry holds.
     attributes:
       text:
-        in_subset: [mvp, deterministic]
+        in_subset: [deterministic]
         range: string
         required: true
         pattern: '\S'
         description: The affiliation as the paper prints it.
       institutions:
-        in_subset: [mvp, deterministic]
+        in_subset: [deterministic]
         range: Institution
         multivalued: true
         inlined_as_list: true
@@ -273,17 +273,17 @@ classes:
     description: An organization in the Research Organization Registry (https://ror.org).
     attributes:
       ror:
-        in_subset: [mvp, deterministic]
+        in_subset: [deterministic]
         range: string
         required: true
         pattern: '^0[a-z0-9]{6}[0-9]{2}$'
         description: The ROR id, bare, without `https://ror.org/`.
       name:
-        in_subset: [mvp, deterministic]
+        in_subset: [deterministic]
         range: string
         description: The registry's name for it.
       country:
-        in_subset: [mvp, deterministic]
+        in_subset: [deterministic]
         range: string
         pattern: '^[A-Z]{2}$'
         description: ISO 3166-1 alpha-2 code of the country it is in.
@@ -298,40 +298,40 @@ classes:
       share a DOI (compared case-insensitively), and likewise for PMIDs and PMCIDs; `check_paper` and `check_revision` verify it.
     attributes:
       pmid:
-        in_subset: [mvp, deterministic]
+        in_subset: [deterministic]
         range: string
         description: >-
           PubMed's record of the version of record. Never PubMed's record of a preprint,
           which is `preprint_pmids`.
       pmcid:
-        in_subset: [mvp, deterministic]
+        in_subset: [deterministic]
         range: string
         description: >-
           PubMed Central's copy of the version of record. Never PMC's copy of a preprint,
           which is `preprint_pmcids`.
       doi:
-        in_subset: [mvp, deterministic]
+        in_subset: [deterministic]
         range: string
         description: >-
           The DOI of the version of record. Never a preprint server's DOI, which is in
           `preprint_dois`. An eLife base DOI is the version of record's only once the
           journal has published one; before that it is a `preprint_dois` entry.
       alternative_pmids:
-        in_subset: [mvp, deterministic]
+        in_subset: [deterministic]
         range: string
         multivalued: true
         description: >-
           Any other PMID of this work that is neither the version of record's `pmid` nor a
           preprint's: a duplicate record, another version.
       alternative_pmcids:
-        in_subset: [mvp, deterministic]
+        in_subset: [deterministic]
         range: string
         multivalued: true
         description: >-
           Any other PMCID of this work that is neither the version of record's `pmcid` nor
           a preprint's: a second PMC record, another version.
       alternative_dois:
-        in_subset: [mvp, deterministic]
+        in_subset: [deterministic]
         range: string
         multivalued: true
         description: >-
@@ -339,7 +339,7 @@ classes:
           preprint's: another version's, such as eLife's `.1`, `.2`, a Crossref alias, a DOI
           from before a publisher move.
       preprint_dois:
-        in_subset: [mvp, deterministic]
+        in_subset: [deterministic]
         range: PreprintDoi
         multivalued: true
         inlined_as_list: true
@@ -349,21 +349,21 @@ classes:
           each kept as registered. A reviewed preprint with no version of record yet has its
           eLife base DOI and its `.1`, `.2` DOIs here, with server `elife`.
       preprint_pmids:
-        in_subset: [mvp, deterministic]
+        in_subset: [deterministic]
         range: string
         multivalued: true
         description: >-
           PubMed's records of the preprint, which PubMed types `Preprint`: one per indexed
           preprint server, or a duplicate record. Never a version of record's PMID.
       preprint_pmcids:
-        in_subset: [mvp, deterministic]
+        in_subset: [deterministic]
         range: string
         multivalued: true
         description: >-
           PubMed Central's copies of the preprint, one per indexed preprint server. Never a
           version of record's PMCID.
       publication_status:
-        in_subset: [mvp, deterministic]
+        in_subset: [deterministic]
         range: PublicationStatus
         required: true
         description: >-
@@ -375,11 +375,11 @@ classes:
     description: A DOI a preprint server registered, with the server that registered it.
     attributes:
       doi:
-        in_subset: [mvp, deterministic]
+        in_subset: [deterministic]
         range: string
         required: true
       server:
-        in_subset: [mvp, deterministic]
+        in_subset: [deterministic]
         any_of:
           - range: PreprintServer
           - range: string
@@ -393,189 +393,189 @@ classes:
     description: One notice attached to a paper.
     attributes:
       kind:
-        in_subset: [mvp, deterministic]
+        in_subset: [deterministic]
         any_of:
           - range: CorrectionKind
           - range: string
         required: true
       pmid:
-        in_subset: [mvp, deterministic]
+        in_subset: [deterministic]
         range: string
       doi:
-        in_subset: [mvp, deterministic]
+        in_subset: [deterministic]
         range: string
 
 enums:
 
   PublicationStatus:
-    in_subset: [mvp, deterministic]
+    in_subset: [deterministic]
     description: Whether a paper's version of record is known, or only its preprint.
     permissible_values:
       published:
-        in_subset: [mvp, deterministic]
+        in_subset: [deterministic]
         description: >-
           A DOI, PubMed record or PMC copy of the version of record is known. The paper may
           have been a preprint too.
       preprint:
-        in_subset: [mvp, deterministic]
+        in_subset: [deterministic]
         description: Only a preprint's identifiers are known.
 
   PreprintServer:
-    in_subset: [mvp, deterministic]
+    in_subset: [deterministic]
     description: >-
       The preprint server that registered a DOI. A server hosted on the Open Science
       Framework is named by its provider, which has a DOI prefix of its own. A server is
       added here when a producer learns to recognise its DOIs.
     permissible_values:
       biorxiv:
-        in_subset: [mvp, deterministic]
+        in_subset: [deterministic]
         description: bioRxiv, DOI prefix 10.1101 and, since 2025-11, 10.64898 (openRxiv).
       medrxiv:
-        in_subset: [mvp, deterministic]
+        in_subset: [deterministic]
         description: medRxiv, DOI prefix 10.1101 and, since 2025-11, 10.64898 (openRxiv).
       arxiv:
-        in_subset: [mvp, deterministic]
+        in_subset: [deterministic]
         description: arXiv, DOI prefix 10.48550, the DOI registered for an arXiv id.
       researchsquare:
-        in_subset: [mvp, deterministic]
+        in_subset: [deterministic]
         description: Research Square, DOI prefix 10.21203.
       osf_preprints:
-        in_subset: [mvp, deterministic]
+        in_subset: [deterministic]
         description: OSF Preprints, DOI prefix 10.31219.
       elife:
-        in_subset: [mvp, deterministic]
+        in_subset: [deterministic]
         description: >-
           eLife reviewed preprints before a version of record exists. Named from Crossref's
           record type `posted-content`/`preprint`, not from the DOI prefix 10.7554, which
           published eLife articles share.
       arabixiv:
-        in_subset: [mvp, deterministic]
+        in_subset: [deterministic]
         description: Arabixiv (OSF), DOI prefix 10.31221.
       metaarxiv:
-        in_subset: [mvp, deterministic]
+        in_subset: [deterministic]
         description: MetaArXiv (OSF), DOI prefix 10.31222.
       engrxiv:
-        in_subset: [mvp, deterministic]
+        in_subset: [deterministic]
         description: engrXiv (OSF), DOI prefix 10.31224.
       focus_archive:
-        in_subset: [mvp, deterministic]
+        in_subset: [deterministic]
         description: FocUS Archive (OSF), DOI prefix 10.31225.
       frenxiv:
-        in_subset: [mvp, deterministic]
+        in_subset: [deterministic]
         description: Frenxiv (OSF), DOI prefix 10.31226.
       ina_rxiv:
-        in_subset: [mvp, deterministic]
+        in_subset: [deterministic]
         description: INA-Rxiv (OSF), DOI prefix 10.31227.
       lawarxiv:
-        in_subset: [mvp, deterministic]
+        in_subset: [deterministic]
         description: LawArXiv (OSF), DOI prefix 10.31228.
       lis_scholarship_archive:
-        in_subset: [mvp, deterministic]
+        in_subset: [deterministic]
         description: LIS Scholarship Archive (OSF), DOI prefix 10.31229.
       marxiv:
-        in_subset: [mvp, deterministic]
+        in_subset: [deterministic]
         description: MarXiv (OSF), DOI prefix 10.31230.
       mindrxiv:
-        in_subset: [mvp, deterministic]
+        in_subset: [deterministic]
         description: MindRxiv (OSF), DOI prefix 10.31231.
       nutrixiv:
-        in_subset: [mvp, deterministic]
+        in_subset: [deterministic]
         description: NutriXiv (OSF), DOI prefix 10.31232.
       paleorxiv:
-        in_subset: [mvp, deterministic]
+        in_subset: [deterministic]
         description: PaleorXiv (OSF), DOI prefix 10.31233.
       psyarxiv:
-        in_subset: [mvp, deterministic]
+        in_subset: [deterministic]
         description: PsyArXiv (OSF), DOI prefix 10.31234.
       socarxiv:
-        in_subset: [mvp, deterministic]
+        in_subset: [deterministic]
         description: SocArXiv (OSF), DOI prefix 10.31235.
       sportrxiv:
-        in_subset: [mvp, deterministic]
+        in_subset: [deterministic]
         description: SportRxiv (OSF), DOI prefix 10.31236.
       africarxiv:
-        in_subset: [mvp, deterministic]
+        in_subset: [deterministic]
         description: AfricArXiv (OSF), DOI prefix 10.31730.
       mediarxiv:
-        in_subset: [mvp, deterministic]
+        in_subset: [deterministic]
         description: MediArXiv (OSF), DOI prefix 10.33767.
       bodoarxiv:
-        in_subset: [mvp, deterministic]
+        in_subset: [deterministic]
         description: BodoArXiv (OSF), DOI prefix 10.34055.
       edarxiv:
-        in_subset: [mvp, deterministic]
+        in_subset: [deterministic]
         description: EdArXiv (OSF), DOI prefix 10.35542.
       biohackrxiv:
-        in_subset: [mvp, deterministic]
+        in_subset: [deterministic]
         description: BioHackrXiv (OSF), DOI prefix 10.37044.
       ssrn:
-        in_subset: [mvp, deterministic]
+        in_subset: [deterministic]
         description: SSRN, DOI prefix 10.2139.
       preprints_org:
-        in_subset: [mvp, deterministic]
+        in_subset: [deterministic]
         description: Preprints.org, DOI prefix 10.20944.
       authorea:
-        in_subset: [mvp, deterministic]
+        in_subset: [deterministic]
         description: Authorea, DOI prefix 10.22541.
       techrxiv:
-        in_subset: [mvp, deterministic]
+        in_subset: [deterministic]
         description: TechRxiv, DOI prefix 10.36227.
       chemrxiv:
-        in_subset: [mvp, deterministic]
+        in_subset: [deterministic]
         description: ChemRxiv, DOI prefix 10.26434.
       jmir_preprints:
-        in_subset: [mvp, deterministic]
+        in_subset: [deterministic]
         description: JMIR Preprints, DOI prefix 10.2196.
       peerj_preprints:
-        in_subset: [mvp, deterministic]
+        in_subset: [deterministic]
         description: PeerJ Preprints, DOI prefix 10.7287.
       qeios:
-        in_subset: [mvp, deterministic]
+        in_subset: [deterministic]
         description: Qeios, DOI prefix 10.32388.
 
   VenueMatch:
-    in_subset: [mvp, deterministic]
+    in_subset: [deterministic]
     description: How a paper's venue was identified, from the strongest evidence to the weakest.
     permissible_values:
       doi:
-        in_subset: [mvp, deterministic]
+        in_subset: [deterministic]
         description: OpenAlex's work for the version of record's DOI names the source.
       pmid:
-        in_subset: [mvp, deterministic]
+        in_subset: [deterministic]
         description: OpenAlex's work for the PMID names the source.
       preprint_server:
-        in_subset: [mvp, deterministic]
+        in_subset: [deterministic]
         description: Only a preprint is known, and the source is its server's.
       issn:
-        in_subset: [mvp, deterministic]
+        in_subset: [deterministic]
         description: An ISSN that PubMed or Crossref gives for the paper belongs to the source.
       title:
-        in_subset: [mvp, deterministic]
+        in_subset: [deterministic]
         description: >-
           `journal` equals one of the source's names or abbreviations, once case,
           punctuation, a leading "The", a parenthetical qualifier and a subtitle are set
           aside.
       fuzzy:
-        in_subset: [mvp, deterministic]
+        in_subset: [deterministic]
         description: "`journal` is close to one of the source's names; `score` says how close."
 
   CorrectionKind:
-    in_subset: [mvp, deterministic]
+    in_subset: [deterministic]
     description: A notice attached to a paper by its publisher or indexer.
     permissible_values:
       erratum:
-        in_subset: [mvp, deterministic]
+        in_subset: [deterministic]
       retraction:
-        in_subset: [mvp, deterministic]
+        in_subset: [deterministic]
       expression_of_concern:
-        in_subset: [mvp, deterministic]
+        in_subset: [deterministic]
       comment:
-        in_subset: [mvp, deterministic]
+        in_subset: [deterministic]
       update:
-        in_subset: [mvp, deterministic]
+        in_subset: [deterministic]
 
   StudyType:
-    in_subset: [mvp, deterministic]
+    in_subset: [deterministic]
     description: >-
       PubMed publication types, spelled as the E-utilities API returns them so that a value
       needs no translation. Only the design-relevant types are listed; PubMed also returns
@@ -583,40 +583,40 @@ enums:
       through verbatim.
     permissible_values:
       "Journal Article":
-        in_subset: [mvp, deterministic]
+        in_subset: [deterministic]
         description: Assigned to every article; carries no design information on its own.
       "Meta-Analysis":
-        in_subset: [mvp, deterministic]
+        in_subset: [deterministic]
         description: >-
           A quantitative synthesis of published results.
       "Systematic Review":
-        in_subset: [mvp, deterministic]
+        in_subset: [deterministic]
         description: A structured synthesis with a search protocol but no pooled effect estimate.
       "Review":
-        in_subset: [mvp, deterministic]
+        in_subset: [deterministic]
         description: A review without a systematic search protocol.
       "Randomized Controlled Trial":
-        in_subset: [mvp, deterministic]
+        in_subset: [deterministic]
       "Clinical Trial":
-        in_subset: [mvp, deterministic]
+        in_subset: [deterministic]
       "Observational Study":
-        in_subset: [mvp, deterministic]
+        in_subset: [deterministic]
       "Comparative Study":
-        in_subset: [mvp, deterministic]
+        in_subset: [deterministic]
       "Multicenter Study":
-        in_subset: [mvp, deterministic]
+        in_subset: [deterministic]
       "Validation Study":
-        in_subset: [mvp, deterministic]
+        in_subset: [deterministic]
       "Case Reports":
-        in_subset: [mvp, deterministic]
+        in_subset: [deterministic]
         description: PubMed's spelling is plural.
       "Editorial":
-        in_subset: [mvp, deterministic]
+        in_subset: [deterministic]
       "Letter":
-        in_subset: [mvp, deterministic]
+        in_subset: [deterministic]
       "Comment":
-        in_subset: [mvp, deterministic]
+        in_subset: [deterministic]
       "Preprint":
-        in_subset: [mvp, deterministic]
+        in_subset: [deterministic]
       "Retracted Publication":
-        in_subset: [mvp, deterministic]
+        in_subset: [deterministic]
