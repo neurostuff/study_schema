@@ -10,7 +10,7 @@ from pathlib import Path
 
 import yaml
 
-PRIORITIES = Path(__file__).resolve().parents[1] / "storage-parameter-priorities.yaml"
+PRIORITIES = Path(__file__).resolve().parents[1] / "docs" / "design" / "storage-parameter-priorities.yaml"
 VALID = {0, 1, 2, 3, "n/a"}
 
 

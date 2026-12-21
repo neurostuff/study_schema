@@ -3,7 +3,7 @@
 > **Note on names.** This crosswalk was written when the storage side carried `Effect.terms` as
 > `TermUse` records with a `TermRole`. Those collapsed into `Effect.cells` and `Effect.adjusted_for`
 > (see
-> [storage-schema-design-notes.md](storage-schema-design-notes.md#direction-has-one-home)).
+> [storage-schema-design-notes.md](../design/storage-schema-design-notes.md#direction-has-one-home)).
 > The mapping to ARS is unaffected in substance — `Analysis.orderedGroupings` still corresponds to
 > the per-analysis selection over terms held once on the model — and the ARS comparison is in fact
 > closer now, since `OrderedGroupingFactor` also pairs a factor pointer with a level rather than

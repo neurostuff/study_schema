@@ -6,7 +6,7 @@ express, and known limits worth knowing before someone rediscovers them.
 
 The schema files are the source of truth for *what* a field holds; this file covers *how* the
 pipeline is expected to behave around them. Reasoning behind the schema's shape is in
-[storage-schema-design-notes.md](storage-schema-design-notes.md).
+[storage-schema-design-notes.md](../design/storage-schema-design-notes.md).
 
 ---
 
@@ -151,7 +151,7 @@ This rule does **not** change a value that names something the source reported:
 ### Evidence invariants
 
 Each examined slot has one entry in the record's root `evidence` list, keyed by its `path`
-(see [the README](README.md#one-record-with-evidence-beside-it) for the path grammar). The
+(see [the README](../../README.md#one-record-with-evidence-beside-it) for the path grammar). The
 schema enforces an entry's shape; pondie's validator enforces the rest:
 
 - `extraction_status: not_reported` ⇒ the slot is absent from the record, and the entry has
@@ -594,7 +594,7 @@ behind two design matrices makes the derived adjustment set wrong for both. **Th
 of the design**: a group model fitted over a left-seed connectivity map and the same group model
 fitted over a right-seed one are two records differing in `inputs_from`, not one record used
 twice. Nothing names that input directly, and
-[storage-schema-design-notes.md](storage-schema-design-notes.md#the-input-a-model-was-fitted-to)
+[storage-schema-design-notes.md](../design/storage-schema-design-notes.md#the-input-a-model-was-fitted-to)
 is why: every input the corpus presents is already reachable from the `Analysis` by another
 route, so a slot for it would be provenance rather than a query.
 

@@ -5,7 +5,7 @@ connect, what each field holds and what it must not be confused with, and how to
 is ambiguous.
 
 This is the teaching document. The schema files under
-[neuroimaging-study/](src/study_schema/linkml/neuroimaging-study/) are the source of truth for what a field
+[neuroimaging-study/](../../src/study_schema/linkml/neuroimaging-study/) are the source of truth for what a field
 holds, and they win any disagreement with what follows.
 
 ---
@@ -55,9 +55,9 @@ result. Chapters 8 and 9 are where records go wrong.
 |---|---|
 | What each entity is called, what owns it, what points at what | [analysis-entities.md](analysis-entities.md) |
 | How to encode a reported analysis, with twelve worked records | [representing-models.md](representing-models.md) |
-| Why the schema is shaped this way — alternatives weighed, measurements | [storage-schema-design-notes.md](storage-schema-design-notes.md) |
+| Why the schema is shaped this way — alternatives weighed, measurements | [storage-schema-design-notes.md](../design/storage-schema-design-notes.md) |
 | Rules the schema cannot state: gates, conventions, invariants, known limits | [extraction-readme.md](extraction-readme.md) |
-| How this compares to BIDS Stats Models, NIDM-Results, CDISC ARS | [standards-crosswalk.md](standards-crosswalk.md), [ars-crosswalk.md](ars-crosswalk.md) |
+| How this compares to BIDS Stats Models, NIDM-Results, CDISC ARS | [standards-crosswalk.md](../crosswalks/standards-crosswalk.md), [ars-crosswalk.md](../crosswalks/ars-crosswalk.md) |
 
 ---
 
@@ -443,7 +443,7 @@ chapter 8.
 The crossover case has a known blind spot worth knowing about. An analysis run within *one* arm of a
 crossover has no cohort to hang the arm on (everyone is in both arms) and no column naming it (it was
 held constant, not compared), so nothing queryable says which arm the map is. The schema has no slot
-for it, deliberately — [storage-schema-design-notes.md](storage-schema-design-notes.md), "An arm held
+for it, deliberately — [storage-schema-design-notes.md](../design/storage-schema-design-notes.md), "An arm held
 constant" — and `check_arm_reachability` warns when an analysis's prose names an arm that neither
 route reaches.
 
@@ -1817,12 +1817,12 @@ required column leaves out `id`, which every class that has one requires; "Field
 ## Appendix B. Where everything is
 
 **The schema.** `neuroimaging-study.yaml` plus thirteen modules under
-[neuroimaging-study/](src/study_schema/linkml/neuroimaging-study/): `subsets`, `design`, `study`, `license`,
+[neuroimaging-study/](../../src/study_schema/linkml/neuroimaging-study/): `subsets`, `design`, `study`, `license`,
 `bibliography`, `group`, `task`, `assessment`, `region`, `acquisition`, `analysis_enums`,
 `analysis_details`, `analysis`.
 `analysis_enums` holds 30 of the 57 vocabularies, separately so that the analysis and
 analysis-details modules can both bind to them without either importing the other.
-[evidence.yaml](src/study_schema/linkml/evidence.yaml) is the evidence sidecar the record imports.
+[evidence.yaml](../../src/study_schema/linkml/evidence.yaml) is the evidence sidecar the record imports.
 
 **The uniqueness rules**, each saying "recorded twice is one thing": `ModelTerm.name` within its
 model, `FactorLevel.level` within its term, `(term, level)` within one `Effect`,

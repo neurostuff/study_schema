@@ -82,7 +82,7 @@ inside it.
 |---|---|---|
 | Does a release represent this field? | `in_subset: [mvp]` | Is this in the MVP? |
 | How does the field get filled? | `in_subset: [deterministic]` or `in_subset: [model_extracted]` | Does code fill it — API lookup, local store, derived value, generated identifier — or does a language model read it out of the source? |
-| How urgently does a human review it? | `storage-parameter-priorities.yaml`, keyed `Class.field` → `0`–`3` or `n/a` | Reviewer triage order |
+| How urgently does a human review it? | [`docs/design/storage-parameter-priorities.yaml`](docs/design/storage-parameter-priorities.yaml), keyed `Class.field` → `0`–`3` or `n/a` | Reviewer triage order |
 
 The subsets are declared in `neuroimaging-study/subsets.yaml` and marked on the attribute
 itself:
@@ -268,7 +268,7 @@ from study_schema.models.paper_parse import CoordinateParse
 parse = CoordinateParse.model_validate_json(path.read_bytes())
 ```
 
-**The LinkML itself.** The YAML ships inside the package under `study_schema.linkml`, so a consumer that needs the source reads it from the installed copy rather than from a checkout: `study_schema.linkml.RECORD`, `EVIDENCE` and `PAPER_PARSE` are `pathlib.Path`s to the top-level schemas, which import their modules by relative path, and `study_schema.linkml.RECORD.parent` is the directory they sit in. `storage-parameter-priorities.yaml` is reviewer triage data and is not packaged. `tools/generate_models.py` reads the same files, so the copy a consumer holds is the one the committed models were generated from.
+**The LinkML itself.** The YAML ships inside the package under `study_schema.linkml`, so a consumer that needs the source reads it from the installed copy rather than from a checkout: `study_schema.linkml.RECORD`, `EVIDENCE` and `PAPER_PARSE` are `pathlib.Path`s to the top-level schemas, which import their modules by relative path, and `study_schema.linkml.RECORD.parent` is the directory they sit in. `docs/design/storage-parameter-priorities.yaml` is reviewer triage data and is not packaged. `tools/generate_models.py` reads the same files, so the copy a consumer holds is the one the committed models were generated from.
 
 **Pinning.** Consumers pin a tagged release, `study-schema @ git+https://github.com/neurostuff/study_schema@v<version>`, rather than a commit or a submodule, so every repository reads one version of the record at a time.
 
@@ -374,40 +374,19 @@ the priority inventory from here.
 
 ## Documents
 
+Everything under `docs/` is published to the documentation site. `docs/guides/` teaches the
+schema and how to fill a record, `docs/design/` holds the reasoning behind its shape,
+`docs/crosswalks/` compares it with other standards, and `docs/adr/` records each decision
+made during development, one file per decision ([how to add one](docs/adr/README.md)).
+
 | File | What it holds |
 |---|---|
-| [schema-tutorial.md](schema-tutorial.md) | The course: twelve chapters teaching the whole schema — what every entity is for, what each field holds and what it must not be confused with, the rules for filling a record, and the reasoning steps to take when a paper is ambiguous. Start here if you are new to the schema; the documents below are the references it teaches from |
-| [extraction-readme.md](extraction-readme.md) | Rules the schema cannot state: the gates that skip a paper, extraction conventions, the evidence sidecar, validator invariants, ingestion's responsibilities, and known limits |
-| [storage-schema-design-notes.md](storage-schema-design-notes.md) | Why the record schema is shaped the way it is |
-| [analysis-entities.md](analysis-entities.md) | What each entity around an analysis is called, what owns it, and what points at what: the three layers, a crosswalk from the words papers use, and the joins a synthesis reads a record back out through. Start here before representing-models.md |
-| [representing-models.md](representing-models.md) | How to put a reported analysis into the schema: which facts belong to the model and which to the contrast, where each class's job ends, and what to do when a paper does not divide things the way the schema does. Its YAML fragments and the worked records under `pondie/tests/fixtures/examples/` are checked on every test run |
-| [ars-crosswalk.md](ars-crosswalk.md) | Field-level comparison against CDISC's Analysis Results Standard — the closest peer this schema has, and so the main check on the model/contrast split. For design comparison, not an executable map |
-| [standards-crosswalk.md](standards-crosswalk.md) | The same reading against BIDS Stats Models and NIDM-Results — what each represents, where they are more expressive, and where this schema keeps something they cannot say. Companion to the ARS crosswalk and does not repeat it |
-
-# Ideation about LLM extraction workflow
-
-| LLM entity identification | Emit |
-|---|---|
-| `Group` | `local_id`, `name` |
-| `Task` | `local_id`, `name` |
-| `Acquisition` | `local_id`, `name` |
-| `Preprocessing` | `local_id`, `name` |
-| `StatisticalModel` | `local_id`, `name` |
-| `Assessment` | `local_id`, `name` |
-| `Region` | `local_id`, `name` |
-| `Predictor` | `local_id`, `name` |
-| `Condition` | `local_id`, `name` |
-
-
-independent parsing of tables.
-
-| LLM table parsing | Emit |
-|---|---|
-| `Analysis` | the coordinates and name of the analysis |
-
-
-## Notes
-
-Tasks can have multiple acquisitions, from either
-simultaneous recordings (EEG+fMRI) for a particular task,
-or from multiple sites/or the scanner changing during data collection. I am not representing the difference on purpose.
+| [schema-tutorial.md](docs/guides/schema-tutorial.md) | The course: twelve chapters teaching the whole schema — what every entity is for, what each field holds and what it must not be confused with, the rules for filling a record, and the reasoning steps to take when a paper is ambiguous. Start here if you are new to the schema; the documents below are the references it teaches from |
+| [extraction-readme.md](docs/guides/extraction-readme.md) | Rules the schema cannot state: the gates that skip a paper, extraction conventions, the evidence sidecar, validator invariants, ingestion's responsibilities, and known limits |
+| [storage-schema-design-notes.md](docs/design/storage-schema-design-notes.md) | Why the record schema is shaped the way it is |
+| [analysis-entities.md](docs/guides/analysis-entities.md) | What each entity around an analysis is called, what owns it, and what points at what: the three layers, a crosswalk from the words papers use, and the joins a synthesis reads a record back out through. Start here before representing-models.md |
+| [representing-models.md](docs/guides/representing-models.md) | How to put a reported analysis into the schema: which facts belong to the model and which to the contrast, where each class's job ends, and what to do when a paper does not divide things the way the schema does. Its YAML fragments and the worked records under `pondie/tests/fixtures/examples/` are checked on every test run |
+| [ars-crosswalk.md](docs/crosswalks/ars-crosswalk.md) | Field-level comparison against CDISC's Analysis Results Standard — the closest peer this schema has, and so the main check on the model/contrast split. For design comparison, not an executable map |
+| [standards-crosswalk.md](docs/crosswalks/standards-crosswalk.md) | The same reading against BIDS Stats Models and NIDM-Results — what each represents, where they are more expressive, and where this schema keeps something they cannot say. Companion to the ARS crosswalk and does not repeat it |
+| [llm-extraction-ideation.md](docs/design/llm-extraction-ideation.md) | Early notes on a two-pass extraction workflow, from before the current record |
+| [docs/adr/](docs/adr/README.md) | Architecture decision records: what was decided, why, and what it changed |

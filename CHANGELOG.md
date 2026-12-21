@@ -47,6 +47,10 @@ One record schema, with evidence as a sidecar. Breaking for every consumer.
 - **Bounds apply to each item of a list.** The generated pydantic models put a multivalued
   slot's `minimum_value`/`maximum_value` on each item (`list[Annotated[float, Field(ge=0)]]`)
   instead of on the list, which pydantic rejected at validation (`echo_time_seconds`).
+- **Documentation moved under `docs/`:** guides in `docs/guides/`, design notes in
+  `docs/design/` (with `storage-parameter-priorities.yaml`), crosswalks in `docs/crosswalks/`,
+  and decision records in `docs/adr/`. A consumer reading one of these files from a checkout
+  or submodule changes its path; file names are unchanged.
 - The paper-parse schema and its generated artefacts are unchanged.
 - The field-provenance and parameter-priority checks moved here from pondie, as tests, with
   a check that every evidence path resolves to a slot. CI runs linkml-lint and both

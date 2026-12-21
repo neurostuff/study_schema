@@ -2,13 +2,13 @@
 
 Why the storage schema is shaped the way it is: the reasoning behind a decision, the
 alternatives weighed against it, and the measurement that settled it. The field
-definitions themselves are in [neuroimaging-study/](src/study_schema/linkml/neuroimaging-study/)
-and say what each field *is*; [representing-models.md](representing-models.md) says how to
-use them; [analysis-entities.md](analysis-entities.md) says what owns what. This holds the
+definitions themselves are in [neuroimaging-study/](../../src/study_schema/linkml/neuroimaging-study/)
+and say what each field *is*; [representing-models.md](../guides/representing-models.md) says how to
+use them; [analysis-entities.md](../guides/analysis-entities.md) says what owns what. This holds the
 part none of those should carry.
 
 > Two documents still link to sections of this file that are not written yet — "Conditions
-> belong to a task" from [standards-crosswalk.md](standards-crosswalk.md), and the
+> belong to a task" from [standards-crosswalk.md](../crosswalks/standards-crosswalk.md), and the
 > details-class merge from `analysis_details.yaml`. Those decisions are real and the links
 > are the record that they need writing down.
 
@@ -111,7 +111,7 @@ reachability is weaker evidence than it reads.
 **A slot naming which data a fit ran over would be provenance rather than a new query,
 because every input the corpus presents already reaches the analysis by an existing route.**
 
-The rule that would motivate one is in [extraction-readme.md](extraction-readme.md) §3:
+The rule that would motivate one is in [extraction-readme.md](../guides/extraction-readme.md) §3:
 analyses whose design matrices differ must not share a `ModelEstimation`, because *the input
 is part of the design*. Its worked example is a group model fitted over a left-seed
 connectivity map and the same model fitted over a right-seed one. The rule prescribes two
@@ -160,7 +160,7 @@ record rather than a schema change.
 ### What carries it instead
 
 `Analysis.model_representation_notes` on each of the four BPM analyses, which §6 of
-[representing-models.md](representing-models.md) reserves for a first-class method whose model
+[representing-models.md](../guides/representing-models.md) reserves for a first-class method whose model
 the schema represents only approximately.
 
 `check_arm_reachability` distinguishes the two failures. The repaired record
@@ -444,7 +444,7 @@ threshold is a different quantity — the p a whole cluster had to beat, and the
 and "p < 0.001 uncorrected, cluster-level p < 0.05 FWE" fills the height field once and the
 clusterwise field once.
 
-This closes half of finding 2 in [standards-crosswalk.md](standards-crosswalk.md), which proposed a
+This closes half of finding 2 in [standards-crosswalk.md](../crosswalks/standards-crosswalk.md), which proposed a
 `Threshold{level, value, type, correction_method}` class to subsume all of them. The other half —
 one `multiple_comparison_method` beside thresholds corrected differently — is unaffected, and that
 class is still the fix for it.
