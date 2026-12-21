@@ -41,6 +41,12 @@ One record schema, with evidence as a sidecar. Breaking for every consumer.
   `value_presence: ABSENT` accepts a slot that is `null` or empty, and `PRESENT` requires a
   value that is neither, so a record the pydantic models wrote (every unset field `null`)
   validates. LinkML's own rendering tests only whether the key is there.
+- **`local_id` is not `deterministic`.** The extractor names each entity's `local_id`, so
+  the identifier carries neither provenance mark; consumers reading `deterministic` as
+  "filled by code" no longer drop it.
+- **Bounds apply to each item of a list.** The generated pydantic models put a multivalued
+  slot's `minimum_value`/`maximum_value` on each item (`list[Annotated[float, Field(ge=0)]]`)
+  instead of on the list, which pydantic rejected at validation (`echo_time_seconds`).
 - The paper-parse schema and its generated artefacts are unchanged.
 - The field-provenance and parameter-priority checks moved here from pondie, as tests, with
   a check that every evidence path resolves to a slot. CI runs linkml-lint and both

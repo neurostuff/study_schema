@@ -13,6 +13,7 @@ from __future__ import annotations
 import argparse
 import difflib
 import json
+import re
 import sys
 from dataclasses import dataclass
 from pathlib import Path
@@ -128,6 +129,32 @@ def _annotate_value_parents(document: dict, view) -> None:
             definition["x-parents"] = parents
 
 
+#: A list-typed field whose bounds pydanticgen put on the list rather than on its items.
+_BOUNDED_LIST = re.compile(
+    r"^(?P<head>\s+\w+: (?:Optional\[)?)list\[(?P<item>float|int)\](?P<tail>\]? = Field\(.*?)"
+    r"(?P<bounds>(?:, (?:ge|gt|le|lt)=[^,)]+)+)\)$",
+    re.MULTILINE,
+)
+
+
+def _bound_list_items(models: str) -> str:
+    """Move a multivalued slot's `minimum_value`/`maximum_value` onto its items.
+
+    pydanticgen writes `list[float] = Field(..., ge=0)`, which pydantic applies to the list
+    and fails on every non-empty value ("Unable to apply constraint 'ge'"). The JSON
+    Schema generator gets it right (`items: {minimum: 0}`); this makes the models agree.
+    """
+
+    def rewrite(match: re.Match) -> str:
+        bounds = match["bounds"].lstrip(", ")
+        return f"{match['head']}list[Annotated[{match['item']}, Field({bounds})]]{match['tail']})"
+
+    rewritten = _BOUNDED_LIST.sub(rewrite, models)
+    if rewritten != models and "Annotated" not in models.split("class ", 1)[0]:
+        rewritten = rewritten.replace("from typing import (\n", "from typing import (\n    Annotated,\n", 1)
+    return rewritten
+
+
 def _annotate_recommended(document: dict, view) -> None:
     """Write each class's recommended slots, in induced order, as `x-recommended`.
 
@@ -187,6 +214,7 @@ def render() -> dict[Path, str]:
         models = PydanticGenerator(
             view.schema, extra_fields="forbid", metadata_mode=None
         ).serialize()
+        models = _bound_list_items(models)
         out[PACKAGE / "models" / f"{contract.module}.py"] = _header(contract) + models
         for name, top in contract.roots.items():
             document = json.loads(

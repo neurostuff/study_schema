@@ -12,6 +12,7 @@ from datetime import (
 from decimal import Decimal
 from enum import Enum
 from typing import (
+    Annotated,
     Any,
     ClassVar,
     Literal,
@@ -2303,8 +2304,8 @@ class MRI(Acquisition):
     pulse_sequence_type: Optional[str] = Field(default=None, description="""General pulse sequence family, such as EPI, MPRAGE, SPGR, or spin echo.""")
     mr_acquisition_type: Optional[str] = Field(default=None, description="""Acquisition dimensionality, such as 2D or 3D; useful for distinguishing protocols with materially different spatial sampling.""")
     repetition_time_seconds: Optional[float] = Field(default=None, description="""Time between the start of successive acquired volumes, in seconds.""", ge=0)
-    echo_time_seconds: Optional[list[float]] = Field(default=None, description="""Echo time in seconds, as a list of one value per echo. A multi-echo sequence has several; a single-echo one has a list of length one.""", ge=0)
-    acquisition_voxel_size_mm: Optional[list[float]] = Field(default=None, description="""Original acquisition voxel size [x, y, z] in millimeters, before interpolation or resampling.""", ge=0)
+    echo_time_seconds: Optional[list[Annotated[float, Field(ge=0)]]] = Field(default=None, description="""Echo time in seconds, as a list of one value per echo. A multi-echo sequence has several; a single-echo one has a list of length one.""")
+    acquisition_voxel_size_mm: Optional[list[Annotated[float, Field(ge=0)]]] = Field(default=None, description="""Original acquisition voxel size [x, y, z] in millimeters, before interpolation or resampling.""")
     number_of_volumes: Optional[int] = Field(default=None, description="""Number of acquired volumes contributing to the recording, when reported; a proxy for scan length and temporal sampling in functional acquisitions.""", ge=0)
     stable_id: Optional[str] = Field(default=None, description="""UUID minted by the store the first time this entity appears, never by an extractor, and kept across re-runs so a later extraction matches the same entity.""")
     local_id: str = Field(default=...)
@@ -2372,9 +2373,9 @@ class FNIRS(Acquisition):
     sampling_frequency_hz: Optional[float] = Field(default=None, description="""Sampling frequency of the fNIRS data in hertz.""", ge=0)
     nirs_system_type: Optional[str] = Field(default=None, description="""Instrument principle, such as continuous-wave, frequency-domain, or time-domain NIRS.""")
     nirs_channel_count: Optional[int] = Field(default=None, description="""Total number of NIRS channels, including short-separation channels.""", ge=0)
-    wavelengths_nm: Optional[list[float]] = Field(default=None, description="""Nominal emitted wavelengths in nanometers.""", ge=0)
+    wavelengths_nm: Optional[list[Annotated[float, Field(ge=0)]]] = Field(default=None, description="""Nominal emitted wavelengths in nanometers.""")
     short_channel_count: Optional[int] = Field(default=None, description="""Number of short-separation channels; zero indicates none.""", ge=0)
-    source_detector_distances_mm: Optional[list[float]] = Field(default=None, description="""Reported source-detector separations in millimeters.""", ge=0)
+    source_detector_distances_mm: Optional[list[Annotated[float, Field(ge=0)]]] = Field(default=None, description="""Reported source-detector separations in millimeters.""")
     nirs_placement_scheme: Optional[list[str]] = Field(default=None, description="""Standard placement system or listed optode positions, such as 10-20, Cz, or Pz.""")
     recorded_signal_types: Optional[list[str]] = Field(default=None, description="""Raw or derived channel signal types, such as continuous-wave amplitude, optical density, oxygenated hemoglobin, or deoxygenated hemoglobin.""")
     stable_id: Optional[str] = Field(default=None, description="""UUID minted by the store the first time this entity appears, never by an extractor, and kept across re-runs so a later extraction matches the same entity.""")
@@ -2412,8 +2413,8 @@ class PET(Acquisition):
     mode_of_administration: Optional[str] = Field(default=None, description="""Tracer administration mode, such as bolus, infusion, or bolus plus infusion.""")
     scan_type: Optional[str] = Field(default=None, description="""Whether the analyzed PET data were acquired or summarized as a static or dynamic scan.""")
     uptake_time_seconds: Optional[float] = Field(default=None, description="""Interval from tracer administration to the start of the analyzed scan window, in seconds.""", ge=0)
-    reconstructed_voxel_size_mm: Optional[list[float]] = Field(default=None, description="""Reconstructed PET voxel size [x, y, z] in millimeters.""", ge=0)
-    spatial_resolution_mm: Optional[list[float]] = Field(default=None, description="""Reported reconstructed spatial resolution, such as FWHM dimensions, in millimeters.""", ge=0)
+    reconstructed_voxel_size_mm: Optional[list[Annotated[float, Field(ge=0)]]] = Field(default=None, description="""Reconstructed PET voxel size [x, y, z] in millimeters.""")
+    spatial_resolution_mm: Optional[list[Annotated[float, Field(ge=0)]]] = Field(default=None, description="""Reported reconstructed spatial resolution, such as FWHM dimensions, in millimeters.""")
     stable_id: Optional[str] = Field(default=None, description="""UUID minted by the store the first time this entity appears, never by an extractor, and kept across re-runs so a later extraction matches the same entity.""")
     local_id: str = Field(default=...)
     acquisition_type: Literal["PET"] = Field(default="PET", description="""The concrete subclass this record instantiates. Derived by the pipeline from the modality value's `instantiates`, never extracted.""")
@@ -2639,7 +2640,7 @@ class Preprocessing(ConfiguredBaseModel):
     description: Optional[str] = Field(default=None, description="""Narrative overview of the pipeline, its inputs, outputs, and intended purpose.""")
     software: Optional[list[str]] = Field(default=None, description="""Software packages or methods used, including version and revision identifiers.""")
     steps: Optional[list[str]] = Field(default=None, description="""Ordered free-text preprocessing operation names, listed in execution order; examples include slice-timing correction, motion correction, distortion correction, spatial normalization, and smoothing. The smoothing kernel itself is `smoothing_fwhm_mm` rather than a phrase in this list, because it is the one preprocessing parameter a synthesis filters on.""")
-    smoothing_fwhm_mm: Optional[list[float]] = Field(default=None, description="""Full width at half maximum of the applied spatial smoothing kernel, in millimetres: a list of one value for an isotropic kernel and of three for an anisotropic [x, y, z] one. Record 0 when the source states that no smoothing was applied.""", ge=0)
+    smoothing_fwhm_mm: Optional[list[Annotated[float, Field(ge=0)]]] = Field(default=None, description="""Full width at half maximum of the applied spatial smoothing kernel, in millimetres: a list of one value for an isotropic kernel and of three for an anisotropic [x, y, z] one. Record 0 when the source states that no smoothing was applied.""")
 
     @field_validator('stable_id')
     def pattern_stable_id(cls, v):
